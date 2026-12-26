@@ -339,8 +339,8 @@ export default function ListingPage() {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 text-sm text-primary-700">
-            <p className="flex items-center gap-2 font-semibold text-emerald-900"><ShieldCheck className="h-4 w-4" /> Vous êtes couvert</p>
+          <section className="rounded-md border border-nzoo-gray-darker bg-surface p-5 text-sm text-primary-700">
+            <p className="flex items-center gap-2 font-semibold text-nzoo-dark"><ShieldCheck className="h-4 w-4 text-gold" /> Vous êtes couvert</p>
             <p className="mt-1">
               Logement différent de l'annonce ou impossible d'entrer ? Signalez-le dans les {settings.issue_window_hours} heures après votre arrivée :
               nous vous relogeons ou vous remboursons. Une personne de notre équipe répond sur WhatsApp en {settings.support_reply_minutes} minutes environ,{' '}

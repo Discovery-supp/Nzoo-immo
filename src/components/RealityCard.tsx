@@ -7,7 +7,7 @@ import { daysAgo, formatDay } from '../lib/format';
 function Row({ icon, title, value, good }: { icon: ReactNode; title: string; value: string; good?: boolean }) {
   return (
     <div className="flex gap-3">
-      <div className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${good ? 'bg-emerald-50 text-emerald-700' : 'bg-primary-50 text-nzoo-dark'}`}>
+      <div className={`mt-0.5 shrink-0 ${good ? 'text-gold' : 'text-primary-500'}`}>
         {icon}
       </div>
       <div>
@@ -47,15 +47,15 @@ export default function RealityCard({ listing }: { listing: Listing }) {
     : 'Non renseigné';
 
   return (
-    <section className="rounded-2xl border border-emerald-200 bg-surface p-5 shadow-soft">
+    <section className="rounded-md border border-nzoo-gray-darker bg-surface p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-heading text-lg font-bold">La réalité sur place</h2>
         {listing.verified_at ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+          <span className="inline-flex items-center gap-1.5 text-sm text-gold">
             <BadgeCheck className="h-4 w-4" /> Vérifié sur place {daysAgo(listing.verified_at)}, le {formatDay(listing.verified_at.slice(0, 10))}
           </span>
         ) : (
-          <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">Visite de vérification à venir</span>
+          <span className="text-sm text-amber-800">Visite de vérification à venir</span>
         )}
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
