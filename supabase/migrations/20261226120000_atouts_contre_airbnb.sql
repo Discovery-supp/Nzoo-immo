@@ -755,12 +755,16 @@ as $$
 begin
   new.sender_id := auth.uid();
   new.created_at := now();
-  if public.is_admin() then
-    new.sender_role := 'equipe';
-  elsif exists (select 1 from public.bookings b where b.id = new.booking_id and b.guest_id = auth.uid()) then
+  -- Le rôle dans la réservation prime : un membre de l'équipe qui réserve écrit en voyageur
+  if exists (select 1 from public.bookings b where b.id = new.booking_id and b.guest_id = auth.uid()) then
     new.sender_role := 'voyageur';
-  else
+  elsif exists (
+    select 1 from public.bookings b join public.listings l on l.id = b.listing_id
+    where b.id = new.booking_id and l.host_id = auth.uid()
+  ) then
     new.sender_role := 'hote';
+  else
+    new.sender_role := 'equipe';
   end if;
   return new;
 end;
