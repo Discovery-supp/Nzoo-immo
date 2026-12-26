@@ -1,3 +1,33 @@
-// Re-export from services for backward compatibility
-export * from '../services/supabaseClient';
-export { supabase as default } from '../services/supabaseClient';
+import { createClient } from '@supabase/supabase-js';
+
+const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+
+/** Vrai quand les variables Supabase sont présentes. Sans elles, l'appli affiche un message clair. */
+export const isConfigured = Boolean(url && anonKey);
+
+// Aucune clé de secours dans le code : sans configuration, on vise une adresse
+// factice et l'écran de configuration s'affiche.
+export const supabase = createClient(url || 'https://non-configure.invalid', anonKey || 'non-configure', {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
+    flowType: 'pkce',
+  },
+});
+
+export const PHOTO_BUCKET = 'listing-photos';
+
+export function photoUrl(path: string): string {
+  return supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
+/** Message lisible à partir d'une erreur Supabase ou JavaScript. */
+export function errorMessage(err: unknown): string {
+  if (!err) return 'Erreur inconnue';
+  if (typeof err === 'string') return err;
+  if (err instanceof Error) return err.message;
+  const e = err as { message?: string };
+  return e.message ?? 'Erreur inconnue';
+}

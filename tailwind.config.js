@@ -53,6 +53,9 @@ export default {
         'nzoo-dark-lighter': '#2a4a6b',
         'nzoo-gray-dark': '#c1c5ca',
         'nzoo-gray-darker': '#b0b5bb',
+        // Accent chaud pour les actions (réserver, payer)
+        'nzoo-sun': '#E39A2D',
+        'nzoo-sun-dark': '#C98219',
       },
       fontFamily: {
         'sans': ['Poppins', 'system-ui', 'sans-serif'],

@@ -1,186 +1,61 @@
-﻿import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { HelmetProvider } from 'react-helmet-async';
-import { ToastProvider } from './components/ToastProvider';
-import AIChatbot from './components/AIChatbot';
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import Layout from './components/Layout';
+import RequireAuth from './components/RequireAuth';
+import SetupNotice from './components/SetupNotice';
+import { Spinner } from './components/ui';
+import { AuthProvider } from './context/AuthContext';
+import { ToastProvider } from './context/ToastContext';
+import { isConfigured } from './lib/supabase';
+import HomePage from './pages/HomePage';
 
-// Lazy loading des composants pour améliorer les performances
-const Header = React.lazy(() => import('./components/Header'));
-const HomePage = React.lazy(() => import('./pages/HomePage'));
-const SpacesPage = React.lazy(() => import('./pages/SpacesPage'));
-const ReservationPage = React.lazy(() => import('./pages/ReservationPage'));
-const LoginPage = React.lazy(() => import('./pages/LoginPage'));
-const AdminDashboard = React.lazy(() => import('./pages/AdminDashboard'));
-const ClientLoginPage = React.lazy(() => import('./pages/ClientLoginPage'));
-const ClientSignupPage = React.lazy(() => import('./pages/ClientSignupPage'));
-const ClientProfilePage = React.lazy(() => import('./pages/ClientProfilePage'));
-const AuthCallbackPage = React.lazy(() => import('./pages/AuthCallbackPage'));
-const ProtectedRoute = React.lazy(() => import('./components/ProtectedRoute'));
-const ToastDemo = React.lazy(() => import('./components/ToastDemo'));
+const SearchPage = lazy(() => import('./pages/SearchPage'));
+const ListingPage = lazy(() => import('./pages/ListingPage'));
+const BookingPage = lazy(() => import('./pages/BookingPage'));
+const TripsPage = lazy(() => import('./pages/TripsPage'));
+const AccountPage = lazy(() => import('./pages/AccountPage'));
+const HostDashboard = lazy(() => import('./pages/host/HostDashboard'));
+const ListingEditor = lazy(() => import('./pages/host/ListingEditor'));
+const AdminPage = lazy(() => import('./pages/admin/AdminPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+const LoginPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.LoginPage })));
+const SignupPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.SignupPage })));
+const ForgotPasswordPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.ForgotPasswordPage })));
+const ResetPasswordPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.ResetPasswordPage })));
+const AuthCallbackPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.AuthCallbackPage })));
 
-
-function App() {
-  const [language, setLanguage] = React.useState<'fr' | 'en'>('fr');
-  const [isAuthenticated, setIsAuthenticated] = React.useState(false);
-
-  // Vérifier l'authentification au chargement et écouter les changements
-  React.useEffect(() => {
-    const checkAuth = () => {
-      const currentUser = sessionStorage.getItem('currentUser');
-      const currentClient = sessionStorage.getItem('currentClient');
-      
-      if (currentUser || currentClient) {
-        setIsAuthenticated(true);
-      } else {
-        setIsAuthenticated(false);
-      }
-    };
-
-    // Vérifier au chargement
-    checkAuth();
-
-    // Écouter les événements de changement d'authentification
-    const handleAuthChange = () => {
-      checkAuth();
-    };
-
-    // Écouter les changements de localStorage
-    const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === 'currentUser' || e.key === 'currentClient') {
-        checkAuth();
-      }
-    };
-
-    // Ajouter les écouteurs d'événements
-    window.addEventListener('authStateChanged', handleAuthChange);
-    window.addEventListener('storage', handleStorageChange);
-    
-    return () => {
-      window.removeEventListener('authStateChanged', handleAuthChange);
-      window.removeEventListener('storage', handleStorageChange);
-    };
-  }, []);
+export default function App() {
+  if (!isConfigured) return <SetupNotice />;
 
   return (
-    <HelmetProvider>
-      <ToastProvider position="top-right" maxToasts={5}>
-        <Router
-          future={{
-            v7_startTransition: true,
-            v7_relativeSplatPath: true
-          }}
-        >
-        <React.Suspense fallback={
-          <div className="min-h-screen bg-white flex items-center justify-center">
-            <div className="text-center">
-              <div className="rounded-full h-12 w-12 border-b-2 border-nzoo-dark mx-auto mb-4"></div>
-              <p className="text-gray-600">Chargement...</p>
-            </div>
-          </div>
-        }>
-          <Header 
-            language={language}
-            setLanguage={setLanguage}
-            isAuthenticated={isAuthenticated}
-            setIsAuthenticated={setIsAuthenticated}
-          />
-          <Routes>
-            {/* Page d'accueil */}
-            <Route 
-              path="/" 
-              element={<HomePage />} 
-            />
-            
-            {/* Page des espaces */}
-            <Route 
-              path="/spaces" 
-              element={<SpacesPage language={language} />} 
-            />
-            
-            {/* Routes d'administration */}
-            <Route 
-              path="/admin/login" 
-              element={<LoginPage setIsAuthenticated={setIsAuthenticated} language={language} />} 
-            />
-            <Route 
-              path="/admin/dashboard" 
-              element={
-                <ProtectedRoute isAuthenticated={isAuthenticated}>
-                  <AdminDashboard language={language} />
-                </ProtectedRoute>
-              } 
-            />
-            
-            {/* Routes client */}
-            <Route 
-              path="/login" 
-              element={<ClientLoginPage />} 
-            />
-            <Route 
-              path="/signup" 
-              element={<ClientSignupPage />} 
-            />
-            <Route 
-              path="/client-profile" 
-              element={<ClientProfilePage language={language} />} 
-            />
-            
-            {/* Route de callback pour l'authentification sociale */}
-            <Route 
-              path="/auth/callback" 
-              element={<AuthCallbackPage />} 
-            />
-            
-            {/* Routes pour les différents types d'espaces */}
-            <Route 
-              path="/reservation/coworking"
-              element={<ReservationPage language={language} spaceType="coworking" />} 
-            />
-            <Route 
-              path="/reservation/bureau-prive" 
-              element={<ReservationPage language={language} spaceType="bureau-prive" />} 
-            />
-            <Route 
-              path="/reservation/domiciliation" 
-              element={<ReservationPage language={language} spaceType="domiciliation" />} 
-            />
-            
-            {/* Routes en anglais */}
-            <Route 
-              path="/en" 
-              element={<HomePage />} 
-            />
-            <Route 
-              path="/en/spaces" 
-              element={<SpacesPage language={language} />} 
-            />
-            <Route 
-              path="/en/reservation/coworking" 
-              element={<ReservationPage language={language} spaceType="coworking" />} 
-            />
-            <Route 
-              path="/en/reservation/bureau-prive" 
-              element={<ReservationPage language={language} spaceType="bureau-prive" />} 
-            />
-            <Route 
-              path="/en/reservation/domiciliation" 
-              element={<ReservationPage language={language} spaceType="domiciliation" />} 
-            />
-            
-            {/* Route de démonstration du système de toast */}
-            <Route 
-              path="/toast-demo" 
-              element={<ToastDemo language={language} />} 
-            />
-
-
-          </Routes>
-        </React.Suspense>
-        </Router>
-        <AIChatbot />
-      </ToastProvider>
-    </HelmetProvider>
+    <>
+      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <AuthProvider>
+          <ToastProvider>
+            <Layout>
+              <Suspense fallback={<Spinner />}>
+                <Routes>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/logements" element={<SearchPage />} />
+                  <Route path="/logements/:id" element={<ListingPage />} />
+                  <Route path="/connexion" element={<LoginPage />} />
+                  <Route path="/inscription" element={<SignupPage />} />
+                  <Route path="/mot-de-passe-oublie" element={<ForgotPasswordPage />} />
+                  <Route path="/nouveau-mot-de-passe" element={<RequireAuth><ResetPasswordPage /></RequireAuth>} />
+                  <Route path="/auth/callback" element={<AuthCallbackPage />} />
+                  <Route path="/compte" element={<AccountPage />} />
+                  <Route path="/mes-voyages" element={<RequireAuth><TripsPage /></RequireAuth>} />
+                  <Route path="/reservations/:id" element={<RequireAuth><BookingPage /></RequireAuth>} />
+                  <Route path="/hote" element={<RequireAuth roles={['hote', 'admin']}><HostDashboard /></RequireAuth>} />
+                  <Route path="/hote/logements/:id" element={<RequireAuth roles={['hote', 'admin']}><ListingEditor /></RequireAuth>} />
+                  <Route path="/admin" element={<RequireAuth roles={['admin']}><AdminPage /></RequireAuth>} />
+                  <Route path="*" element={<NotFoundPage />} />
+                </Routes>
+              </Suspense>
+            </Layout>
+          </ToastProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </>
   );
 }
-
-export default App;
