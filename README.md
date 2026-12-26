@@ -13,7 +13,7 @@ Cette branche (`courte-duree`) remplace l'ancienne appli de coworking, qui reste
 - React 18, Vite, TypeScript, Tailwind, React Router
 - Supabase : Auth (e-mail + mot de passe, Google), base Postgres avec règles d'accès (RLS), stockage des photos, 2 fonctions serveur
 - CinetPay pour le mobile money
-- Hébergement : Vercel (fichier `vercel.json` déjà prêt)
+- Hébergement : Cloudflare Pages (projet `nzoo-immo`, branche `courte-duree`) ; `vercel.json` reste prêt pour Vercel
 
 ## Parcours
 
@@ -85,7 +85,7 @@ npm install
 npm run dev
 ```
 
-Sur Vercel, mettez `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` et `VITE_SUPPORT_WHATSAPP` dans Settings > Environment Variables, et reliez le projet à ce dépôt (Discovery-supp/Nzoo-immo, branche `courte-duree` ou `master` après fusion).
+Le site d'essai tourne sur Cloudflare Pages : https://nzoo-immo.pages.dev. Chaque envoi sur la branche `courte-duree` le reconstruit (commande `npm run build`, dossier `dist`, `NODE_VERSION` 22). Les variables `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` et, si besoin, `VITE_SUPPORT_WHATSAPP` se règlent dans Cloudflare > Workers & Pages > nzoo-immo > Settings > Variables.
 
 ## Commandes
 

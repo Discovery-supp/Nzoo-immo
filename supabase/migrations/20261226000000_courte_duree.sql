@@ -685,6 +685,11 @@ revoke all on function public.cancel_booking(uuid) from public, anon;
 revoke all on function public.admin_review_listing(uuid, text, text) from public, anon;
 revoke all on function public.admin_confirm_booking_paid(uuid) from public, anon;
 revoke all on function public.expire_pending_bookings() from public, anon, authenticated;
+-- Les fonctions de déclencheur ne s'appellent pas depuis l'API
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+revoke execute on function public.guard_profile_role() from public, anon, authenticated;
+revoke execute on function public.guard_listing_update() from public, anon, authenticated;
+revoke execute on function public.guard_listing_insert() from public, anon, authenticated;
 grant execute on function public.create_booking(uuid, date, date, integer, text, text) to authenticated;
 grant execute on function public.cancel_booking(uuid) to authenticated;
 grant execute on function public.admin_review_listing(uuid, text, text) to authenticated;
