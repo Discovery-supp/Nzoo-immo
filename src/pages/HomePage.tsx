@@ -129,7 +129,7 @@ export default function HomePage() {
         <div className="grid gap-10 rounded-[2rem] border border-nzoo-gray bg-surface p-8 sm:p-10 md:grid-cols-2">
           <div>
             <p className="mb-3 text-xs uppercase tracking-[0.25em] text-gold">Propriétaires</p>
-            <h2 className="font-heading text-2xl font-light sm:text-3xl">Vous avez un logement <span className="font-semibold">à Kinshasa ?</span></h2>
+            <h2 className="font-heading text-2xl font-light sm:text-3xl">Vous avez un logement <span className="font-semibold">à Kinshasa ?</span></h2>
             <p className="mt-3 text-primary-500">
               Décrivez-le en quelques minutes. Nous passons le vérifier, nous le mettons en ligne, et vous recevez des voyageurs qui ont déjà payé.
             </p>

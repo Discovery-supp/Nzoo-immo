@@ -29,7 +29,7 @@ export default function ListingCard({
       to={`/logements/${listing.id}${query}`}
       className="group block"
     >
-      <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-primary-50">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-3xl sm:aspect-[4/5] bg-primary-50">
         {cover ? (
           <img src={photoUrl(cover.storage_path)} alt={listing.title} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
         ) : (
