@@ -17,11 +17,11 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 export function Button({ variant = 'primary', loading, className = '', children, disabled, ...rest }: ButtonProps) {
   const styles = {
-    primary: 'bg-nzoo-dark text-white hover:bg-nzoo-dark-light',
-    accent: 'bg-nzoo-sun text-white hover:bg-nzoo-sun-dark',
-    outline: 'border border-nzoo-dark/20 bg-white text-nzoo-dark hover:border-nzoo-dark/50',
+    primary: 'bg-nzoo-dark text-night hover:bg-white',
+    accent: 'bg-gold text-night hover:bg-gold-dark',
+    outline: 'border border-nzoo-dark/20 bg-surface text-nzoo-dark hover:border-nzoo-dark/50',
     ghost: 'text-nzoo-dark hover:bg-primary-50',
-    danger: 'border border-red-200 bg-white text-red-600 hover:bg-red-50',
+    danger: 'border border-red-200 bg-surface text-red-600 hover:bg-red-50',
   }[variant];
   return (
     <button
@@ -46,7 +46,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 }
 
 const inputClass =
-  'w-full rounded-xl border border-nzoo-gray bg-white px-3 py-2.5 text-sm text-nzoo-dark outline-none transition focus:border-nzoo-dark focus:ring-2 focus:ring-nzoo-dark/10';
+  'w-full rounded-xl border border-nzoo-gray bg-surface px-3 py-2.5 text-sm text-nzoo-dark outline-none transition focus:border-nzoo-dark focus:ring-2 focus:ring-nzoo-dark/10';
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={`${inputClass} ${props.className ?? ''}`} />;
@@ -66,7 +66,7 @@ export function Badge({ tone, children }: { tone: string; children: ReactNode })
 
 export function EmptyState({ icon, title, children }: { icon: ReactNode; title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-dashed border-nzoo-gray bg-white px-6 py-12 text-center">
+    <div className="rounded-2xl border border-dashed border-nzoo-gray bg-surface px-6 py-12 text-center">
       <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary-50 text-nzoo-dark">{icon}</div>
       <h3 className="font-heading text-lg font-semibold">{title}</h3>
       {children && <div className="mx-auto mt-2 max-w-md text-sm text-primary-500">{children}</div>}

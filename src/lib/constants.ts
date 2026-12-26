@@ -54,7 +54,7 @@ export const SECURITY_FEATURES: Record<string, string> = {
 };
 
 export const LISTING_STATUS: Record<ListingStatus, { label: string; tone: string }> = {
-  brouillon: { label: 'Brouillon', tone: 'bg-gray-100 text-gray-700' },
+  brouillon: { label: 'Brouillon', tone: 'bg-primary-100 text-primary-700' },
   en_attente: { label: 'Visite de vérification à faire', tone: 'bg-amber-100 text-amber-800' },
   publie: { label: 'Publié', tone: 'bg-emerald-100 text-emerald-800' },
   refuse: { label: 'Refusé', tone: 'bg-red-100 text-red-700' },
@@ -64,7 +64,7 @@ export const LISTING_STATUS: Record<ListingStatus, { label: string; tone: string
 export const BOOKING_STATUS: Record<BookingStatus, { label: string; tone: string }> = {
   en_attente_paiement: { label: 'En attente de paiement', tone: 'bg-amber-100 text-amber-800' },
   confirmee: { label: 'Confirmée', tone: 'bg-emerald-100 text-emerald-800' },
-  annulee: { label: 'Annulée', tone: 'bg-gray-100 text-gray-600' },
+  annulee: { label: 'Annulée', tone: 'bg-primary-100 text-primary-600' },
   terminee: { label: 'Terminée', tone: 'bg-primary-50 text-primary-700' },
 };
 

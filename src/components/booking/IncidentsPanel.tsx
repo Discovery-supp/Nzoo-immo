@@ -52,7 +52,7 @@ export default function IncidentsPanel({
   const wa = whatsappLink(`Bonjour, problème sur ma réservation ${bookingId.slice(0, 8)}`);
 
   return (
-    <section className="rounded-2xl border border-amber-200 bg-white p-5 shadow-soft">
+    <section className="rounded-2xl border border-amber-200 bg-surface p-5 shadow-soft">
       <h2 className="flex items-center gap-2 font-heading text-lg font-bold"><LifeBuoy className="h-5 w-5" /> Un problème ?</h2>
       {canReport && (
         <p className="mt-1 text-sm text-primary-600">

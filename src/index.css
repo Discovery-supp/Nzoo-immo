@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,16 +6,36 @@
 
 @layer base {
   html {
-    font-family: 'Poppins', system-ui, sans-serif;
+    font-family: 'Sora', system-ui, sans-serif;
+    color-scheme: dark;
     -webkit-tap-highlight-color: transparent;
   }
   body {
-    @apply bg-[#f7f8fa] font-poppins text-nzoo-dark antialiased;
+    @apply bg-night font-sans text-nzoo-dark antialiased;
   }
   h1, h2, h3, h4 {
-    @apply font-montserrat;
+    @apply font-heading tracking-tight;
+  }
+  ::selection {
+    background: #E3A43A;
+    color: #0B1220;
+  }
+  select option {
+    background: #131C2E;
+    color: #F2F4F8;
   }
   input[type='date'] {
     min-height: 1.5rem;
+  }
+}
+
+/* Impression (reçus, factures) : papier blanc, texte noir */
+@media print {
+  html { color-scheme: light; }
+  body, body * {
+    background: transparent !important;
+    color: #111 !important;
+    box-shadow: none !important;
+    border-color: #ccc !important;
   }
 }

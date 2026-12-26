@@ -27,7 +27,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={t.id}
             className={`flex items-start gap-3 rounded-xl px-4 py-3 text-sm shadow-strong ${
-              t.tone === 'success' ? 'bg-nzoo-dark text-white' : 'bg-red-600 text-white'
+              t.tone === 'success' ? 'bg-nzoo-dark text-night' : 'bg-red-600 text-white'
             }`}
           >
             {t.tone === 'success' ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />}

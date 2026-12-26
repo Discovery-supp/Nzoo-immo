@@ -34,7 +34,7 @@ export default function AccountPage() {
       <div className="mx-auto max-w-xl px-4 py-12 text-center">
         <h1 className="font-heading text-2xl font-bold">Proposer votre logement</h1>
         <p className="mt-2 text-primary-600">Créez un compte, puis passez en mode hôte pour décrire votre logement.</p>
-        <Link to="/inscription?suite=%2Fcompte" className="mt-5 inline-flex rounded-xl bg-nzoo-dark px-5 py-3 text-sm font-semibold text-white">
+        <Link to="/inscription?suite=%2Fcompte" className="mt-5 inline-flex rounded-xl bg-nzoo-dark px-5 py-3 text-sm font-semibold text-night">
           Créer un compte
         </Link>
       </div>
@@ -81,7 +81,7 @@ export default function AccountPage() {
     <div className="mx-auto max-w-2xl px-4 py-8">
       <PageTitle title="Mon compte" subtitle={user.email ?? ''} />
 
-      <form onSubmit={save} className="space-y-4 rounded-2xl bg-white p-6 shadow-soft">
+      <form onSubmit={save} className="space-y-4 rounded-2xl bg-surface p-6 shadow-soft">
         <Field label="Nom complet"><Input value={fullName} onChange={(e) => setFullName(e.target.value)} required /></Field>
         <Field label="Téléphone"><Input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+243 …" /></Field>
         {profile.role !== 'voyageur' && (
@@ -108,7 +108,7 @@ export default function AccountPage() {
       </form>
 
       {profile.role === 'voyageur' ? (
-        <div className="mt-6 rounded-2xl bg-white p-6 shadow-soft">
+        <div className="mt-6 rounded-2xl bg-surface p-6 shadow-soft">
           <h2 className="flex items-center gap-2 font-heading text-lg font-bold"><Home className="h-5 w-5" /> Vous avez un logement à louer ?</h2>
           <p className="mt-2 text-sm text-primary-600">
             Passez en mode hôte pour décrire votre logement et ajouter des photos. Notre équipe passe ensuite le vérifier avant la mise en ligne.
@@ -116,7 +116,7 @@ export default function AccountPage() {
           <Button className="mt-4" variant="accent" loading={busy} onClick={becomeHost}>Devenir hôte</Button>
         </div>
       ) : (
-        <div className="mt-6 flex items-center justify-between gap-3 rounded-2xl bg-white p-6 shadow-soft">
+        <div className="mt-6 flex items-center justify-between gap-3 rounded-2xl bg-surface p-6 shadow-soft">
           <p className="flex items-center gap-2 text-sm font-semibold">
             <BadgeCheck className="h-5 w-5 text-emerald-600" /> {profile.role === 'admin' ? 'Compte équipe nzoo-immo' : 'Compte hôte'}
           </p>

@@ -45,7 +45,7 @@ export default function MessagesPanel({ bookingId, myRole }: { bookingId: string
   }
 
   return (
-    <section className="rounded-2xl bg-white p-5 shadow-soft">
+    <section className="rounded-2xl bg-surface p-5 shadow-soft">
       <h2 className="flex items-center gap-2 font-heading text-lg font-bold"><MessagesSquare className="h-5 w-5" /> Messages</h2>
       <p className="mt-1 text-xs text-primary-500">Entre le voyageur, l'hôte et notre équipe, qui lit aussi cette conversation en cas de litige.</p>
       <div className="mt-3 max-h-80 space-y-2 overflow-y-auto">
@@ -54,8 +54,8 @@ export default function MessagesPanel({ bookingId, myRole }: { bookingId: string
           const mine = m.sender_role === myRole;
           return (
             <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${mine ? 'bg-nzoo-dark text-white' : m.sender_role === 'equipe' ? 'bg-amber-50 text-amber-950' : 'bg-primary-50'}`}>
-                <p className={`text-[11px] font-semibold ${mine ? 'text-white/70' : 'text-primary-500'}`}>
+              <div className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${mine ? 'bg-nzoo-dark text-night' : m.sender_role === 'equipe' ? 'bg-amber-50 text-amber-950' : 'bg-primary-50'}`}>
+                <p className={`text-[11px] font-semibold ${mine ? 'text-night/70' : 'text-primary-500'}`}>
                   {ROLE_LABEL[m.sender_role]} · {formatDateTime(m.created_at)}
                 </p>
                 <p className="whitespace-pre-line">{m.body}</p>

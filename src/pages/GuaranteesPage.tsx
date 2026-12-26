@@ -6,7 +6,7 @@ import { DEPARTURE_CHECKLIST } from '../lib/constants';
 
 function Item({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return (
-    <div className="flex gap-4 rounded-2xl bg-white p-5 shadow-soft">
+    <div className="flex gap-4 rounded-2xl bg-surface p-5 shadow-soft">
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-nzoo-dark">{icon}</div>
       <div>
         <h3 className="font-heading font-semibold">{title}</h3>

@@ -19,14 +19,14 @@ export default function SearchBar({ initial, compact = false }: { initial?: Part
     navigate(`/logements${searchToQuery(v)}`);
   }
 
-  const cell = 'flex flex-col px-4 py-2 text-left';
-  const label = 'text-[11px] font-semibold uppercase tracking-wide text-primary-500';
+  const cell = 'flex flex-col px-5 py-2 text-left';
+  const label = 'text-[11px] font-medium uppercase tracking-[0.15em] text-primary-500';
   const input = 'bg-transparent text-sm text-nzoo-dark outline-none';
 
   return (
     <form
       onSubmit={submit}
-      className={`grid w-full gap-1 rounded-2xl bg-white p-2 shadow-strong sm:grid-cols-[1.3fr_1fr_1fr_0.8fr_auto] sm:items-center sm:gap-0 sm:divide-x sm:divide-nzoo-gray/60 ${
+      className={`grid w-full gap-1 rounded-2xl border border-nzoo-gray bg-surface p-2 shadow-strong sm:grid-cols-[1.3fr_1fr_1fr_0.8fr_auto] sm:items-center sm:gap-0 sm:divide-x sm:divide-nzoo-gray ${
         compact ? '' : 'sm:rounded-full'
       }`}
     >
@@ -73,7 +73,7 @@ export default function SearchBar({ initial, compact = false }: { initial?: Part
       <div className="p-1">
         <button
           type="submit"
-          className={`flex w-full items-center justify-center gap-2 bg-nzoo-sun px-5 py-3 text-sm font-semibold text-white transition hover:bg-nzoo-sun-dark ${
+          className={`flex w-full items-center justify-center gap-2 bg-gold px-5 py-3 text-sm font-semibold text-night transition hover:bg-gold-dark ${
             compact ? 'rounded-xl' : 'rounded-xl sm:rounded-full'
           }`}
         >

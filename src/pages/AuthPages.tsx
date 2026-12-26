@@ -22,7 +22,7 @@ function translateAuthError(message: string): string {
 function AuthCard({ title, children, footer }: { title: string; children: ReactNode; footer?: ReactNode }) {
   return (
     <div className="mx-auto max-w-md px-4 py-12">
-      <div className="rounded-2xl bg-white p-6 shadow-medium sm:p-8">
+      <div className="rounded-2xl bg-surface p-6 shadow-medium sm:p-8">
         <h1 className="mb-6 font-heading text-2xl font-bold">{title}</h1>
         {children}
       </div>

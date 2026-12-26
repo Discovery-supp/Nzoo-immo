@@ -52,11 +52,11 @@ export default function SearchPage() {
       />
 
       <div className="mt-5 flex flex-wrap items-center gap-3 text-sm">
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-nzoo-gray bg-white px-3 py-1.5">
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-nzoo-gray bg-surface px-3 py-1.5">
           <input type="checkbox" checked={!!filters.power24h} onChange={(e) => update({ power24h: e.target.checked })} />
           Courant assuré (SNEL 24 h, groupe ou solaire)
         </label>
-        <label className="inline-flex items-center gap-2 rounded-full border border-nzoo-gray bg-white px-3 py-1.5">
+        <label className="inline-flex items-center gap-2 rounded-full border border-nzoo-gray bg-surface px-3 py-1.5">
           Prix max / nuit
           <select
             className="bg-transparent outline-none"

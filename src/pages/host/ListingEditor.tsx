@@ -72,7 +72,7 @@ function toDraft(l: Listing): ListingDraft {
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl bg-white p-6 shadow-soft">
+    <section className="rounded-2xl bg-surface p-6 shadow-soft">
       <h2 className="font-heading text-lg font-bold">{title}</h2>
       {hint && <p className="mb-4 mt-1 text-sm text-primary-500">{hint}</p>}
       <div className={hint ? '' : 'mt-4'}>{children}</div>
@@ -83,7 +83,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
     <label className="flex cursor-pointer items-center gap-2 text-sm">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="h-4 w-4 accent-[#183154]" />
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="h-4 w-4 accent-[#E3A43A]" />
       {label}
     </label>
   );
@@ -396,8 +396,8 @@ export default function ListingEditor() {
                 {photos.map((p, i) => (
                   <div key={p.id} className="group relative overflow-hidden rounded-xl">
                     <img src={photoUrl(p.storage_path)} alt="" className="aspect-[4/3] w-full object-cover" />
-                    {i === 0 && <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-xs font-semibold">Couverture</span>}
-                    <button onClick={() => dropPhoto(p)} className="absolute right-2 top-2 rounded-full bg-white/90 p-1.5 text-red-600 shadow" aria-label="Retirer la photo">
+                    {i === 0 && <span className="absolute left-2 top-2 rounded-full bg-surface/90 px-2 py-0.5 text-xs font-semibold">Couverture</span>}
+                    <button onClick={() => dropPhoto(p)} className="absolute right-2 top-2 rounded-full bg-surface/90 p-1.5 text-red-600 shadow" aria-label="Retirer la photo">
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>

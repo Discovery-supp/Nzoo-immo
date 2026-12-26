@@ -47,7 +47,7 @@ export default function RealityCard({ listing }: { listing: Listing }) {
     : 'Non renseigné';
 
   return (
-    <section className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-soft">
+    <section className="rounded-2xl border border-emerald-200 bg-surface p-5 shadow-soft">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-heading text-lg font-bold">La réalité sur place</h2>
         {listing.verified_at ? (

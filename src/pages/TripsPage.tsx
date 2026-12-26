@@ -34,7 +34,7 @@ export default function TripsPage() {
           const cover = b.listing?.listing_photos?.sort((x, y) => x.position - y.position)[0];
           const s = BOOKING_STATUS[b.status];
           return (
-            <Link key={b.id} to={`/reservations/${b.id}`} className="flex gap-4 rounded-2xl bg-white p-3 shadow-soft hover:shadow-medium">
+            <Link key={b.id} to={`/reservations/${b.id}`} className="flex gap-4 rounded-2xl bg-surface p-3 shadow-soft hover:shadow-medium">
               <div className="h-20 w-28 shrink-0 overflow-hidden rounded-xl bg-primary-50">
                 {cover ? (
                   <img src={photoUrl(cover.storage_path)} alt="" className="h-full w-full object-cover" />

@@ -38,7 +38,7 @@ export default function StayPhotosPanel({ bookingId, userId, canUpload }: { book
   const group = (moment: 'arrivee' | 'depart') => rows.filter((r) => r.moment === moment);
 
   return (
-    <section className="rounded-2xl bg-white p-5 shadow-soft">
+    <section className="rounded-2xl bg-surface p-5 shadow-soft">
       <h2 className="flex items-center gap-2 font-heading text-lg font-bold"><Camera className="h-5 w-5" /> État des lieux en photos</h2>
       <p className="mt-1 text-xs text-primary-500">
         Quelques photos à l'arrivée et au départ protègent tout le monde en cas de dégâts. Elles ne sont visibles que par le voyageur, l'hôte et notre équipe, et ne peuvent pas être supprimées.

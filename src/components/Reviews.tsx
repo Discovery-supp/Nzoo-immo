@@ -34,9 +34,9 @@ export function ReviewsSection({ reviews, stats }: { reviews: Review[]; stats?: 
         Seuls les voyageurs qui ont payé et séjourné peuvent noter. Aucun avis n'est retiré, même négatif : l'hôte peut seulement répondre.
       </p>
       {reviews.length === 0 || !stats ? (
-        <p className="rounded-xl bg-white p-4 text-sm text-primary-500 shadow-soft">Pas encore d'avis sur ce logement.</p>
+        <p className="rounded-xl bg-surface p-4 text-sm text-primary-500 shadow-soft">Pas encore d'avis sur ce logement.</p>
       ) : (
-        <div className="rounded-2xl bg-white p-5 shadow-soft">
+        <div className="rounded-2xl bg-surface p-5 shadow-soft">
           <div className="flex flex-wrap items-center gap-4 border-b border-nzoo-gray/60 pb-3 text-sm">
             <span className="inline-flex items-center gap-2 text-lg font-bold">
               {stats.avg_rating.toFixed(1)} <Stars value={stats.avg_rating} />

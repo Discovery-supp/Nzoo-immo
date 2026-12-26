@@ -59,7 +59,7 @@ function ReviewCard({ listing, onDone }: { listing: Listing; onDone: () => void 
 
   const s = LISTING_STATUS[listing.status];
   return (
-    <div className="rounded-2xl bg-white p-4 shadow-soft">
+    <div className="rounded-2xl bg-surface p-4 shadow-soft">
       <div className="flex gap-4">
         <div className="h-20 w-28 shrink-0 overflow-hidden rounded-xl bg-primary-50">
           {listing.listing_photos?.[0] ? (
@@ -122,7 +122,7 @@ function ListingsTab() {
     <>
       <div className="mb-4 flex flex-wrap gap-2 text-sm">
         {(['en_attente', 'publie', 'refuse', 'suspendu', 'brouillon', 'tous'] as const).map((f) => (
-          <button key={f} onClick={() => setFilter(f)} className={`rounded-full px-3 py-1 ${filter === f ? 'bg-primary-100 font-semibold' : 'bg-white'}`}>
+          <button key={f} onClick={() => setFilter(f)} className={`rounded-full px-3 py-1 ${filter === f ? 'bg-primary-100 font-semibold' : 'bg-surface'}`}>
             {f === 'tous' ? 'Tous' : LISTING_STATUS[f].label}
           </button>
         ))}
@@ -166,7 +166,7 @@ function BookingsTab() {
   if (bookings === null) return <Spinner />;
   if (bookings.length === 0) return <EmptyState icon={<ClipboardCheck className="h-5 w-5" />} title="Aucune réservation" />;
   return (
-    <div className="overflow-x-auto rounded-2xl bg-white shadow-soft">
+    <div className="overflow-x-auto rounded-2xl bg-surface shadow-soft">
       <table className="w-full text-left text-sm">
         <thead className="bg-primary-50 text-xs uppercase text-primary-600">
           <tr>
@@ -223,7 +223,7 @@ function IncidentRow({ incident, onDone }: { incident: Incident & { booking?: Bo
     }
   }
   return (
-    <div className={`rounded-2xl bg-white p-4 shadow-soft ${incident.within_guarantee && incident.status !== 'resolu' ? 'border-l-4 border-red-400' : ''}`}>
+    <div className={`rounded-2xl bg-surface p-4 shadow-soft ${incident.within_guarantee && incident.status !== 'resolu' ? 'border-l-4 border-red-400' : ''}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-semibold">{INCIDENT_KINDS[incident.kind]}</p>
         <span className="text-xs text-primary-500">{formatDateTime(incident.created_at)}</span>
@@ -331,7 +331,7 @@ function MoneyTab() {
         <h2 className="mb-1 font-heading text-lg font-bold">Remboursements à faire</h2>
         <p className="mb-3 text-sm text-primary-500">Annulations par l'hôte, par l'équipe ou par le voyageur dans le délai de sa politique.</p>
         {refunds.length === 0 ? <p className="text-sm text-primary-500">Rien à rembourser.</p> : (
-          <ul className="divide-y divide-nzoo-gray/60 rounded-2xl bg-white shadow-soft">
+          <ul className="divide-y divide-nzoo-gray/60 rounded-2xl bg-surface shadow-soft">
             {refunds.map((b) => (
               <li key={b.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
                 <div>
@@ -353,7 +353,7 @@ function MoneyTab() {
           À verser {settings.payout_delay_hours} h après l'arrivée du voyageur, si aucun incident n'est ouvert sur le séjour.
         </p>
         {payouts.length === 0 ? <p className="text-sm text-primary-500">Aucun versement en attente.</p> : (
-          <ul className="divide-y divide-nzoo-gray/60 rounded-2xl bg-white shadow-soft">
+          <ul className="divide-y divide-nzoo-gray/60 rounded-2xl bg-surface shadow-soft">
             {payouts.map((b) => {
               const host = b.listing?.host_id ? hosts[b.listing.host_id] : undefined;
               const ready = Date.now() >= dueAt(b);
@@ -415,7 +415,7 @@ function PeopleTab() {
       </p>
       <Input className="mb-4 max-w-sm" placeholder="Nom ou téléphone" value={search} onChange={(e) => setSearch(e.target.value)} />
       {rows === null ? <Spinner /> : (
-        <ul className="divide-y divide-nzoo-gray/60 rounded-2xl bg-white shadow-soft">
+        <ul className="divide-y divide-nzoo-gray/60 rounded-2xl bg-surface shadow-soft">
           {rows.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
               <div>
@@ -468,7 +468,7 @@ function SettingsTab() {
   }
 
   return (
-    <div className="space-y-4 rounded-2xl bg-white p-6 shadow-soft">
+    <div className="space-y-4 rounded-2xl bg-surface p-6 shadow-soft">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Commission sur l'hôte (%)" hint="Prise sur les nuits, jamais sur le ménage">
           <Input type="number" min={0} max={30} step="0.5" value={Math.round(form.host_fee_rate * 1000) / 10} onChange={(e) => set('host_fee_rate', Number(e.target.value) / 100)} />
@@ -515,7 +515,7 @@ const TABS = [
 export default function AdminPage() {
   const [tab, setTab] = useState<(typeof TABS)[number]['key']>('verif');
   const tabClass = (active: boolean) =>
-    `rounded-xl px-4 py-2 text-sm font-semibold ${active ? 'bg-nzoo-dark text-white' : 'bg-white text-nzoo-dark shadow-soft'}`;
+    `rounded-xl px-4 py-2 text-sm font-semibold ${active ? 'bg-nzoo-dark text-night' : 'bg-surface text-nzoo-dark shadow-soft'}`;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">

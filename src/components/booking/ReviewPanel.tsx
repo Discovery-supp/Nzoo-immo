@@ -35,7 +35,7 @@ export default function ReviewPanel({ bookingId, canWrite }: { bookingId: string
   if (review === undefined) return null;
   if (review) {
     return (
-      <section className="rounded-2xl bg-white p-5 shadow-soft">
+      <section className="rounded-2xl bg-surface p-5 shadow-soft">
         <h2 className="font-heading text-lg font-bold">Votre avis</h2>
         <ul><ReviewItem review={review} /></ul>
       </section>
@@ -43,7 +43,7 @@ export default function ReviewPanel({ bookingId, canWrite }: { bookingId: string
   }
   if (!canWrite) return null;
   return (
-    <section className="rounded-2xl bg-white p-5 shadow-soft">
+    <section className="rounded-2xl bg-surface p-5 shadow-soft">
       <h2 className="flex items-center gap-2 font-heading text-lg font-bold"><Star className="h-5 w-5" /> Comment s'est passé le séjour ?</h2>
       <p className="mt-1 text-xs text-primary-500">Votre avis sera publié tel quel, même s'il est négatif. L'hôte pourra répondre une fois.</p>
       <div className="mt-3 space-y-3">

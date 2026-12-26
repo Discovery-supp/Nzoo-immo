@@ -46,9 +46,10 @@ export default function ReceiptPage() {
         <Link to={`/reservations/${booking.id}`} className="text-sm text-primary-500 hover:underline">← Réservation</Link>
         <Button variant="outline" onClick={() => window.print()}><Printer className="h-4 w-4" /> Imprimer ou enregistrer en PDF</Button>
       </div>
-      <article className="rounded-2xl bg-white p-8 shadow-soft print:shadow-none">
+      <article className="rounded-2xl bg-surface p-8 shadow-soft print:shadow-none">
         <div className="flex items-start justify-between gap-4">
-          <img src="/logo-nzoo-immo-header.svg" alt="nzoo-immo" className="h-9 w-auto" />
+          <img src="/logo-nzoo-immo-header-dark.svg" alt="nzoo-immo" className="h-9 w-auto print:hidden" />
+          <img src="/logo-nzoo-immo-header.svg" alt="" className="hidden h-9 w-auto print:block" />
           <div className="text-right text-sm">
             <p className="font-heading text-lg font-bold">{booking.company_name ? 'Facture' : 'Reçu'}</p>
             <p>N° NZ-{booking.id.slice(0, 8).toUpperCase()}</p>

@@ -71,7 +71,7 @@ export default function HostDashboard() {
         title="Espace hôte"
         subtitle="Vos logements, leur vérification et vos réservations"
         action={
-          <Link to="/hote/logements/nouveau" className="inline-flex items-center gap-2 rounded-xl bg-nzoo-dark px-4 py-2.5 text-sm font-semibold text-white">
+          <Link to="/hote/logements/nouveau" className="inline-flex items-center gap-2 rounded-xl bg-nzoo-dark px-4 py-2.5 text-sm font-semibold text-night">
             <Plus className="h-4 w-4" /> Ajouter un logement
           </Link>
         }
@@ -85,17 +85,17 @@ export default function HostDashboard() {
       )}
       {listings && listings.length > 0 && (
         <div className="mb-8 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl bg-white p-5 shadow-soft">
+          <div className="rounded-2xl bg-surface p-5 shadow-soft">
             <p className="flex items-center gap-2 text-sm text-primary-500"><Wallet className="h-4 w-4" /> À recevoir</p>
             <p className="mt-1 text-2xl font-bold">{formatUsd(sum(toCome))}</p>
             <p className="text-xs text-primary-500">{toCome.length} séjour(s), versés 24 h après l'arrivée</p>
           </div>
-          <div className="rounded-2xl bg-white p-5 shadow-soft">
+          <div className="rounded-2xl bg-surface p-5 shadow-soft">
             <p className="text-sm text-primary-500">Déjà versé</p>
             <p className="mt-1 text-2xl font-bold">{formatUsd(sum(paidOut))}</p>
             <p className="text-xs text-primary-500">Commission prise sur les nuits seulement, jamais sur le ménage</p>
           </div>
-          <div className="rounded-2xl bg-white p-5 shadow-soft">
+          <div className="rounded-2xl bg-surface p-5 shadow-soft">
             <p className="flex items-center gap-2 text-sm text-primary-500"><Star className="h-4 w-4" /> Avis</p>
             <p className="mt-1 text-2xl font-bold">
               {reviews.length ? (reviews.reduce((n, r) => n + r.rating, 0) / reviews.length).toFixed(1) : '—'}
@@ -119,7 +119,7 @@ export default function HostDashboard() {
                   const cover = l.listing_photos?.[0];
                   const s = LISTING_STATUS[l.status];
                   return (
-                    <div key={l.id} className="flex gap-4 rounded-2xl bg-white p-3 shadow-soft">
+                    <div key={l.id} className="flex gap-4 rounded-2xl bg-surface p-3 shadow-soft">
                       <div className="h-20 w-28 shrink-0 overflow-hidden rounded-xl bg-primary-50">
                         {cover ? <img src={photoUrl(cover.storage_path)} alt="" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-primary-300"><Home className="h-6 w-6" /></div>}
                       </div>
@@ -146,7 +146,7 @@ export default function HostDashboard() {
 
           <section>
             <h2 className="mb-3 font-heading text-lg font-bold">Prochaines réservations</h2>
-            <div className="rounded-2xl bg-white p-4 shadow-soft">
+            <div className="rounded-2xl bg-surface p-4 shadow-soft">
               {upcoming.length === 0 ? (
                 <p className="flex items-center gap-2 text-sm text-primary-500"><CalendarDays className="h-4 w-4" /> Aucune réservation à venir.</p>
               ) : (
@@ -170,7 +170,7 @@ export default function HostDashboard() {
             {unanswered.length > 0 && (
               <>
                 <h2 className="mb-3 mt-8 font-heading text-lg font-bold">Avis sans réponse</h2>
-                <div className="rounded-2xl bg-white p-4 shadow-soft">
+                <div className="rounded-2xl bg-surface p-4 shadow-soft">
                   <ul className="divide-y divide-nzoo-gray/60">
                     {unanswered.map((r) => (
                       <li key={r.id} className="pb-3">

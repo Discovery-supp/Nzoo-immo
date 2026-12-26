@@ -19,35 +19,48 @@ function Gallery({ listing }: { listing: Listing }) {
   const [i, setI] = useState(0);
   if (!photos.length) {
     return (
-      <div className="flex aspect-[16/9] items-center justify-center rounded-2xl bg-primary-50 text-primary-300">
+      <div className="flex aspect-[16/9] items-center justify-center rounded-3xl bg-primary-50 text-primary-300">
         <Home className="h-12 w-12" />
       </div>
     );
   }
+  const others = photos.map((p, idx) => ({ p, idx })).filter((o) => o.idx !== i).slice(0, 3);
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-black">
-      <img src={photoUrl(photos[i].storage_path)} alt={`${listing.title}, photo ${i + 1}`} className="aspect-[16/9] w-full object-cover" />
-      {photos.length > 1 && (
-        <>
-          <button
-            onClick={() => setI((i - 1 + photos.length) % photos.length)}
-            className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 shadow"
-            aria-label="Photo précédente"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-          <button
-            onClick={() => setI((i + 1) % photos.length)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 shadow"
-            aria-label="Photo suivante"
-          >
-            <ChevronRight className="h-5 w-5" />
-          </button>
-          <span className="absolute bottom-3 right-3 rounded-full bg-black/60 px-2.5 py-1 text-xs text-white">
-            {i + 1} / {photos.length}
-          </span>
-        </>
-      )}
+    <div className="grid gap-3 lg:h-[480px] lg:grid-cols-4 lg:grid-rows-3">
+      <div className="relative overflow-hidden rounded-3xl bg-black lg:col-span-3 lg:row-span-3">
+        <img src={photoUrl(photos[i].storage_path)} alt={`${listing.title}, photo ${i + 1}`} className="aspect-[16/10] w-full object-cover lg:aspect-auto lg:h-full" />
+        {photos.length > 1 && (
+          <>
+            <button
+              onClick={() => setI((i - 1 + photos.length) % photos.length)}
+              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-night/80 p-2.5 text-nzoo-dark backdrop-blur hover:bg-night"
+              aria-label="Photo précédente"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            <button
+              onClick={() => setI((i + 1) % photos.length)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-night/80 p-2.5 text-nzoo-dark backdrop-blur hover:bg-night"
+              aria-label="Photo suivante"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
+            <span className="absolute bottom-3 right-3 rounded-full bg-night/80 px-3 py-1 text-xs text-nzoo-dark backdrop-blur">
+              {i + 1} / {photos.length}
+            </span>
+          </>
+        )}
+      </div>
+      {others.map(({ p, idx }) => (
+        <button
+          key={p.storage_path}
+          onClick={() => setI(idx)}
+          className="hidden overflow-hidden rounded-2xl bg-primary-50 lg:block"
+          aria-label={`Voir la photo ${idx + 1}`}
+        >
+          <img src={photoUrl(p.storage_path)} alt="" loading="lazy" className="h-full w-full object-cover transition hover:opacity-80" />
+        </button>
+      ))}
     </div>
   );
 }
@@ -124,7 +137,7 @@ function BookingBox({ listing }: { listing: Listing }) {
     nights > 0 && !tooShort && clash.length === 0 && !!q && (!forSomeone || (onBehalfName.trim() !== '' && onBehalfPhone.trim() !== ''));
 
   return (
-    <div className="rounded-2xl bg-white p-5 shadow-medium">
+    <div className="rounded-3xl border border-nzoo-gray bg-surface p-6 shadow-medium">
       <p className="mb-1">
         <span className="text-2xl font-bold">{formatUsd(listing.price_per_night_usd)}</span>
         <span className="text-primary-500"> / nuit</span>
@@ -253,9 +266,10 @@ export default function ListingPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="font-heading text-2xl font-bold sm:text-3xl">{listing.title}</h1>
-      <p className="mt-1 flex items-center gap-1.5 text-sm text-primary-600">
+    <div className="mx-auto max-w-6xl px-4 py-10">
+      <p className="mb-2 text-xs font-medium uppercase tracking-[0.25em] text-gold">{listing.commune}{listing.quartier ? ` · ${listing.quartier}` : ''}</p>
+      <h1 className="font-heading text-3xl font-light leading-tight sm:text-[44px]">{listing.title}</h1>
+      <p className="mt-2 flex items-center gap-1.5 text-sm text-primary-600">
         <MapPin className="h-4 w-4" /> {listing.commune}
         {listing.quartier ? `, ${listing.quartier}` : ''}
         {listing.landmark ? ` · près de ${listing.landmark}` : ''}
@@ -312,12 +326,12 @@ export default function ListingPage() {
           )}
 
           <section className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl bg-white p-5 shadow-soft">
+            <div className="rounded-2xl bg-surface p-5 shadow-soft">
               <h2 className="mb-2 font-heading font-bold">Annulation : {CANCELLATION_POLICIES[listing.cancellation_policy].label}</h2>
               <p className="text-sm text-primary-700">{CANCELLATION_POLICIES[listing.cancellation_policy].rule}</p>
               <p className="mt-2 text-xs text-primary-500">Si l'hôte annule, vous êtes remboursé en entier et notre équipe vous trouve un logement équivalent.</p>
             </div>
-            <div className="rounded-2xl bg-white p-5 shadow-soft">
+            <div className="rounded-2xl bg-surface p-5 shadow-soft">
               <h2 className="mb-2 flex items-center gap-2 font-heading font-bold"><LogOut className="h-4 w-4" /> Au départ, c'est tout</h2>
               <ul className="space-y-1 text-sm text-primary-700">
                 {DEPARTURE_CHECKLIST.map((item) => <li key={item} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> {item}</li>)}

@@ -229,7 +229,7 @@ export default function BookingPage() {
         </p>
       </div>
 
-      <div className="grid gap-4 rounded-2xl bg-white p-5 shadow-soft sm:grid-cols-3">
+      <div className="grid gap-4 rounded-2xl bg-surface p-5 shadow-soft sm:grid-cols-3">
         <div><p className="text-xs uppercase text-primary-500">Arrivée</p><p className="font-semibold">{formatDay(booking.check_in)}</p></div>
         <div><p className="text-xs uppercase text-primary-500">Départ</p><p className="font-semibold">{formatDay(booking.check_out)}</p></div>
         <div><p className="text-xs uppercase text-primary-500">Voyageurs</p><p className="font-semibold">{booking.guests}</p></div>
@@ -250,7 +250,7 @@ export default function BookingPage() {
       </div>
 
       {/* Montants : le voyageur voit ce qu'il paie, l'hôte ce qu'il reçoit */}
-      <div className="space-y-1.5 rounded-2xl bg-white p-5 text-sm shadow-soft">
+      <div className="space-y-1.5 rounded-2xl bg-surface p-5 text-sm shadow-soft">
         {(isGuest || isAdmin) && (
           <>
             <div className="flex justify-between"><span>{formatUsd(booking.price_per_night_usd)} × {plural(booking.nights, 'nuit', 'nuits')}</span><span>{formatUsd(subtotal)}</span></div>
@@ -287,7 +287,7 @@ export default function BookingPage() {
       </div>
 
       {booking.status === 'annulee' && (
-        <div className="rounded-2xl bg-gray-50 p-5 text-sm text-primary-700">
+        <div className="rounded-2xl bg-surface-2 p-5 text-sm text-primary-700">
           <p className="font-semibold">
             Annulée {booking.cancelled_by ? CANCELLED_BY[booking.cancelled_by] : ''}
             {booking.cancelled_at ? ` le ${formatDateTime(booking.cancelled_at)}` : ''}.
@@ -323,14 +323,14 @@ export default function BookingPage() {
       )}
 
       {expired && booking.status === 'en_attente_paiement' && (
-        <div className="rounded-2xl bg-gray-50 p-5 text-sm text-primary-700">
+        <div className="rounded-2xl bg-surface-2 p-5 text-sm text-primary-700">
           Le délai de paiement est passé et les dates ont été libérées.{' '}
           <Link to={`/logements/${booking.listing_id}`} className="font-semibold underline">Refaire une réservation</Link>
         </div>
       )}
 
       {paid && (
-        <div className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-soft">
+        <div className="rounded-2xl border border-emerald-200 bg-surface p-5 shadow-soft">
           <h2 className="font-heading text-lg font-bold">Infos d'arrivée</h2>
           {info ? (
             <div className="mt-3 space-y-3 text-sm">
@@ -365,7 +365,7 @@ export default function BookingPage() {
       )}
 
       {(isHost || isAdmin) && guest && (
-        <div className="rounded-2xl bg-white p-5 shadow-soft">
+        <div className="rounded-2xl bg-surface p-5 shadow-soft">
           <h2 className="flex items-center gap-2 font-heading text-lg font-bold"><UserRound className="h-5 w-5" /> Le voyageur</h2>
           <p className="mt-2 text-sm">
             {guest.first_name}, membre depuis {formatDay(guest.member_since)} · {plural(guest.past_stays, 'séjour terminé', 'séjours terminés')}
