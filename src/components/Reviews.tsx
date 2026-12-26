@@ -1,6 +1,6 @@
 import { BadgeCheck, AlertTriangle } from 'lucide-react';
 import type { Review, ReviewStats } from '../lib/types';
-import { formatDateTime } from '../lib/format';
+import { formatDay } from '../lib/format';
 import { Stars } from './Stars';
 
 export function ReviewItem({ review }: { review: Review }) {
@@ -9,7 +9,7 @@ export function ReviewItem({ review }: { review: Review }) {
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="font-semibold">{review.author_name}</span>
         <Stars value={review.rating} />
-        <span className="text-xs text-primary-500">{formatDateTime(review.created_at).split(' ')[0]}</span>
+        <span className="text-xs text-primary-500">{formatDay(review.created_at.slice(0, 10))}</span>
       </div>
       <p className={`mt-1 inline-flex items-center gap-1 text-xs ${review.reality_matched ? 'text-emerald-700' : 'text-amber-700'}`}>
         {review.reality_matched ? <BadgeCheck className="h-3.5 w-3.5" /> : <AlertTriangle className="h-3.5 w-3.5" />}
