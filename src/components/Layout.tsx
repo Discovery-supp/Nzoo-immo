@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { Menu, X, MessageCircle, ShieldCheck } from 'lucide-react';
+import { Menu, X, MessageCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
 
@@ -10,7 +10,7 @@ function NavItem({ to, children, onClick }: { to: string; children: ReactNode; o
       to={to}
       onClick={onClick}
       className={({ isActive }) =>
-        `rounded-lg px-3 py-2 text-sm font-medium transition ${isActive ? 'bg-primary-50 text-nzoo-dark' : 'text-primary-600 hover:text-gold'}`
+        `px-3 py-2 text-[15px] font-medium transition ${isActive ? 'text-nzoo-dark underline underline-offset-4' : 'text-primary-600 hover:text-nzoo-dark'}`
       }
     >
       {children}
@@ -41,10 +41,10 @@ export default function Layout({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-night">
-      <header className="sticky top-0 z-40 border-b border-nzoo-gray/70 bg-night/85 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-nzoo-gray bg-night">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <Link to="/" className="flex items-center gap-2" onClick={close}>
-            <img src="/logo-nzoo-immo-header-kin.svg" alt="nzoo-immo" className="h-9 w-auto" />
+            <img src="/logo-nzoo-immo-header-ink.svg" alt="nzoo-immo" className="h-9 w-auto" />
           </Link>
           <nav className="hidden items-center gap-1 md:flex">{links}</nav>
           <div className="hidden items-center gap-2 md:flex">
@@ -65,8 +65,8 @@ export default function Layout({ children }: { children: ReactNode }) {
               </>
             ) : (
               <>
-                <Link to="/connexion" className="rounded-full border border-nzoo-gray-darker px-4 py-2 text-sm font-medium text-nzoo-dark hover:border-primary-400">Se connecter</Link>
-                <Link to="/inscription" className="rounded-full bg-gold px-4 py-2 text-sm font-semibold text-night hover:bg-gold-dark">
+                <Link to="/connexion" className="px-3 py-2 text-[15px] font-medium text-nzoo-dark hover:underline">Se connecter</Link>
+                <Link to="/inscription" className="rounded-md bg-gold px-4 py-2 text-[15px] font-semibold text-night hover:bg-gold-dark">
                   Créer un compte
                 </Link>
               </>
@@ -107,21 +107,21 @@ export default function Layout({ children }: { children: ReactNode }) {
 
       <main className="flex-1">{children}</main>
 
-      <footer className="mt-20 border-t border-nzoo-gray/70 bg-surface-3">
+      <footer className="mt-20 border-t border-nzoo-gray bg-night">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm text-primary-600 sm:grid-cols-3">
           <div>
-            <img src="/logo-nzoo-immo-header-kin.svg" alt="nzoo-immo" className="mb-3 h-8 w-auto" />
+            <img src="/logo-nzoo-immo-header-ink.svg" alt="nzoo-immo" className="mb-3 h-8 w-auto" />
             <p>Logements à la nuit à Kinshasa, vérifiés sur place par notre équipe.</p>
           </div>
           <div className="space-y-2">
-            <p className="flex items-center gap-2 font-semibold text-nzoo-dark"><ShieldCheck className="h-4 w-4 text-gold" /> Notre promesse</p>
+            <p className="flex items-center gap-2 font-semibold text-nzoo-dark">Notre promesse</p>
             <p>Courant, eau, sécurité et accès vérifiés avant la mise en ligne. Le prix affiché est le prix payé. Relogé si l'hôte annule.</p>
             <p><Link to="/garanties" className="underline">Toutes nos garanties</Link></p>
           </div>
           <div className="space-y-2">
             <p className="font-semibold text-nzoo-dark">Besoin d'aide ?</p>
             {wa ? (
-              <a className="inline-flex items-center gap-2 font-medium text-gold" href={wa} target="_blank" rel="noreferrer">
+              <a className="inline-flex items-center gap-2 font-medium text-gold underline" href={wa} target="_blank" rel="noreferrer">
                 <MessageCircle className="h-4 w-4" /> Écrivez-nous sur WhatsApp
               </a>
             ) : (

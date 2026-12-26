@@ -19,16 +19,14 @@ export default function SearchBar({ initial, compact = false }: { initial?: Part
     navigate(`/logements${searchToQuery(v)}`);
   }
 
-  const cell = 'flex flex-col px-5 py-2 text-left';
-  const label = 'text-xs font-semibold text-primary-500';
-  const input = 'bg-transparent text-sm text-nzoo-dark outline-none';
+  const cell = 'flex flex-col px-3 py-1.5 text-left';
+  const label = 'text-[13px] font-semibold text-primary-600';
+  const input = 'bg-transparent text-[15px] text-nzoo-dark outline-none';
 
   return (
     <form
       onSubmit={submit}
-      className={`grid w-full gap-1 rounded-2xl border border-nzoo-gray bg-surface p-2 shadow-strong sm:grid-cols-[1.3fr_1fr_1fr_0.8fr_auto] sm:items-center sm:gap-0 sm:divide-x sm:divide-nzoo-gray ${
-        compact ? '' : 'sm:rounded-full'
-      }`}
+      className={`grid w-full gap-1 rounded-md border border-nzoo-gray-darker bg-surface ${compact ? 'p-1' : 'p-1.5'} sm:grid-cols-[1.3fr_1fr_1fr_0.8fr_auto] sm:items-center sm:gap-0 sm:divide-x sm:divide-nzoo-gray`}
     >
       <label className={cell}>
         <span className={label}>Commune</span>
@@ -73,9 +71,7 @@ export default function SearchBar({ initial, compact = false }: { initial?: Part
       <div className="p-1">
         <button
           type="submit"
-          className={`flex w-full items-center justify-center gap-2 bg-gold px-5 py-3 text-sm font-semibold text-night transition hover:bg-gold-dark ${
-            compact ? 'rounded-xl' : 'rounded-xl sm:rounded-full'
-          }`}
+          className="flex w-full items-center justify-center gap-2 rounded bg-gold px-5 py-3 text-[15px] font-semibold text-night hover:bg-gold-dark"
         >
           <Search className="h-4 w-4" /> Rechercher
         </button>

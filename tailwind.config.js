@@ -7,17 +7,17 @@ export default {
       colors: {
         // Palette de couleurs personnalisée Nzoo Immo
         primary: {
-          // Thème « Chaleur de Kin » : sable, vert profond, terre cuite
-          50: '#EFE5D3',
-          100: '#E4D6BE',
-          200: '#D6C4A6',
-          300: '#B3A086',
-          400: '#7D6F5F',
-          500: '#5A5045',
-          600: '#4A4136',
-          700: '#3E3428',
-          800: '#2C2A22',
-          900: '#16332A',
+          // Thème sobre : gris chauds, encre, un seul vert pour les actions
+          50: '#F2F1EC',
+          100: '#E7E5DF',
+          200: '#D6D3CB',
+          300: '#A8A49B',
+          400: '#77736B',
+          500: '#5E5A53',
+          600: '#4A4741',
+          700: '#38352F',
+          800: '#2A2824',
+          900: '#1F2328',
         },
         secondary: {
           50: '#fafafa',
@@ -44,31 +44,31 @@ export default {
           900: '#202124',
         },
         // Couleurs spécifiques du projet
-        'nzoo-dark': '#16332A',    // Vert profond : texte principal et boutons
+        'nzoo-dark': '#1F2328',    // Encre : texte principal
         'nzoo-white': '#FFFFFF',   // Blanc pur
-        'nzoo-gray': '#DCCFB9',    // Lignes et bordures (sable foncé)
+        'nzoo-gray': '#E2DFD8',    // Lignes
         'nzoo-black': '#000000',   // Noir pur
         
         // Variations pour les états
-        'nzoo-dark-light': '#23463A',
-        'nzoo-dark-lighter': '#2F5A4A',
-        'nzoo-gray-dark': '#CDBEA4',
-        'nzoo-gray-darker': '#B9A88B',
+        'nzoo-dark-light': '#33383E',
+        'nzoo-dark-lighter': '#4A4741',
+        'nzoo-gray-dark': '#D6D3CB',
+        'nzoo-gray-darker': '#C9C5BC',
         // Accent chaud pour les actions (réserver, payer)
         'nzoo-sun': '#E39A2D',
         'nzoo-sun-dark': '#C98219',
-        // Chaleur de Kin
-        night: '#F3EBDD',      // fond de page (sable) et texte clair sur les boutons
-        surface: { DEFAULT: '#FBF7F0', 2: '#EFE5D3', 3: '#EDE3D1' },
-        gold: { DEFAULT: '#A8401F', dark: '#8C3519' },   // terre cuite : actions principales
-        kin: { green: '#16332A', sand: '#E2C79A', clay: '#B4472A' },
+        // Sobre
+        night: '#FAFAF7',      // fond de page et texte des boutons
+        surface: { DEFAULT: '#FFFFFF', 2: '#F2F1EC', 3: '#F2F1EC' },
+        gold: { DEFAULT: '#2F5D50', dark: '#244A40' },   // vert sobre : actions et liens
+        kin: { green: '#2F5D50', sand: '#F2F1EC', clay: '#2F5D50' },
       },
       fontFamily: {
-        'sans': ['Outfit', 'system-ui', 'sans-serif'],
-        'poppins': ['Outfit', 'sans-serif'],
-        'montserrat': ['"Bricolage Grotesque"', 'sans-serif'],
-        'heading': ['"Bricolage Grotesque"', 'sans-serif'],
-        'body': ['Outfit', 'sans-serif'],
+        'sans': ['"Source Sans 3"', 'system-ui', 'sans-serif'],
+        'poppins': ['"Source Sans 3"', 'sans-serif'],
+        'montserrat': ['"Source Serif 4"', 'Georgia', 'serif'],
+        'heading': ['"Source Serif 4"', 'Georgia', 'serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
       },
       fontSize: {
         'xs': ['0.75rem', { lineHeight: '1.5' }],
@@ -128,17 +128,18 @@ export default {
         '128': '32rem',
       },
       borderRadius: {
-        'xl': '1rem',
-        '2xl': '1.5rem',
-        '3xl': '2rem',
-        '4xl': '2.5rem',
+        'xl': '0.5rem',
+        '2xl': '0.5rem',
+        '3xl': '0.625rem',
+        '4xl': '0.75rem',
       },
       boxShadow: {
-        'soft': '0 2px 15px -3px rgba(22, 51, 42, 0.1), 0 10px 20px -2px rgba(22, 51, 42, 0.05)',
-        'medium': '0 4px 25px -5px rgba(22, 51, 42, 0.15), 0 10px 10px -5px rgba(22, 51, 42, 0.08)',
-        'strong': '0 10px 40px -10px rgba(22, 51, 42, 0.25), 0 4px 25px -5px rgba(22, 51, 42, 0.15)',
-        'nzoo': '0 8px 32px -8px rgba(22, 51, 42, 0.3)',
-        'nzoo-hover': '0 12px 40px -8px rgba(22, 51, 42, 0.4)',
+        // Pas d'ombres décoratives : un simple filet
+        'soft': '0 0 0 1px #E2DFD8',
+        'medium': '0 0 0 1px #E2DFD8',
+        'strong': '0 0 0 1px #D6D3CB',
+        'nzoo': '0 0 0 1px #E2DFD8',
+        'nzoo-hover': '0 0 0 1px #C9C5BC',
       },
       backdropBlur: {
         'xs': '2px',

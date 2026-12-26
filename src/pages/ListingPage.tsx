@@ -26,26 +26,26 @@ function Gallery({ listing }: { listing: Listing }) {
   }
   const others = photos.map((p, idx) => ({ p, idx })).filter((o) => o.idx !== i).slice(0, 3);
   return (
-    <div className="grid gap-3 lg:h-[480px] lg:grid-cols-4 lg:grid-rows-3">
-      <div className="relative overflow-hidden rounded-3xl bg-black lg:col-span-3 lg:row-span-3">
+    <div className="grid gap-2 lg:h-[440px] lg:grid-cols-4 lg:grid-rows-3">
+      <div className="relative overflow-hidden rounded-md bg-black lg:col-span-3 lg:row-span-3">
         <img src={photoUrl(photos[i].storage_path)} alt={`${listing.title}, photo ${i + 1}`} className="aspect-[16/10] w-full object-cover lg:aspect-auto lg:h-full" />
         {photos.length > 1 && (
           <>
             <button
               onClick={() => setI((i - 1 + photos.length) % photos.length)}
-              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-night/80 p-2.5 text-nzoo-dark backdrop-blur hover:bg-night"
+              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 text-nzoo-dark hover:bg-white"
               aria-label="Photo précédente"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
             <button
               onClick={() => setI((i + 1) % photos.length)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-night/80 p-2.5 text-nzoo-dark backdrop-blur hover:bg-night"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 text-nzoo-dark hover:bg-white"
               aria-label="Photo suivante"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
-            <span className="absolute bottom-3 right-3 rounded-full bg-night/80 px-3 py-1 text-xs text-nzoo-dark backdrop-blur">
+            <span className="absolute bottom-3 right-3 rounded bg-black/60 px-2 py-0.5 text-xs text-white">
               {i + 1} / {photos.length}
             </span>
           </>
@@ -55,7 +55,7 @@ function Gallery({ listing }: { listing: Listing }) {
         <button
           key={p.storage_path}
           onClick={() => setI(idx)}
-          className="hidden overflow-hidden rounded-2xl bg-primary-50 lg:block"
+          className="hidden overflow-hidden rounded-md bg-primary-50 lg:block"
           aria-label={`Voir la photo ${idx + 1}`}
         >
           <img src={photoUrl(p.storage_path)} alt="" loading="lazy" className="h-full w-full object-cover transition hover:opacity-80" />
@@ -137,7 +137,7 @@ function BookingBox({ listing }: { listing: Listing }) {
     nights > 0 && !tooShort && clash.length === 0 && !!q && (!forSomeone || (onBehalfName.trim() !== '' && onBehalfPhone.trim() !== ''));
 
   return (
-    <div className="rounded-3xl border border-nzoo-gray bg-surface p-6 shadow-medium">
+    <div className="rounded-md border border-nzoo-gray-darker bg-surface p-5">
       <p className="mb-1">
         <span className="text-2xl font-bold">{formatUsd(listing.price_per_night_usd)}</span>
         <span className="text-primary-500"> / nuit</span>
@@ -267,8 +267,7 @@ export default function ListingPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
-      <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-gold">{listing.commune}{listing.quartier ? ` · ${listing.quartier}` : ''}</p>
-      <h1 className="font-heading text-3xl font-extrabold leading-[1.05] sm:text-[46px]">{listing.title}</h1>
+            <h1 className="font-heading text-[28px] font-semibold leading-tight sm:text-[34px]">{listing.title}</h1>
       <p className="mt-2 flex items-center gap-1.5 text-sm text-primary-600">
         <MapPin className="h-4 w-4" /> {listing.commune}
         {listing.quartier ? `, ${listing.quartier}` : ''}
