@@ -974,5 +974,6 @@ grant execute on function public.admin_update_incident(uuid, text, text) to auth
 grant execute on function public.admin_set_identity_verified(uuid, boolean) to authenticated;
 grant execute on function public.quote_booking(uuid, date, date) to anon, authenticated;
 grant execute on function public.refund_for(text, numeric, date, timestamptz) to anon, authenticated;
+revoke execute on function public.can_access_booking(uuid) from public, anon;
 grant execute on function public.can_access_booking(uuid) to authenticated;
 grant select on public.listing_review_stats to anon, authenticated;
