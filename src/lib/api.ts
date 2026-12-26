@@ -1,6 +1,15 @@
 import { supabase } from './supabase';
 import type {
+  AppSettings,
   Booking,
+  BookingMessage,
+  CalendarSync,
+  GuestCard,
+  Incident,
+  IncidentKind,
+  Review,
+  ReviewStats,
+  StayPhoto,
   Listing,
   ListingDraft,
   ListingPhoto,
@@ -85,9 +94,13 @@ export async function quote(listingId: string, checkIn: string, checkOut: string
     nights: row.nights,
     price_per_night_usd: Number(row.price_per_night_usd),
     subtotal_usd: Number(row.subtotal_usd),
+    discount_usd: Number(row.discount_usd),
+    discount_label: row.discount_label ?? '',
     cleaning_fee_usd: Number(row.cleaning_fee_usd),
     service_fee_usd: Number(row.service_fee_usd),
     total_usd: Number(row.total_usd),
+    host_fee_usd: Number(row.host_fee_usd),
+    host_payout_usd: Number(row.host_payout_usd),
   };
 }
 
@@ -106,6 +119,10 @@ export async function createBooking(params: {
   guests: number;
   phone: string;
   message: string;
+  onBehalfName?: string;
+  onBehalfPhone?: string;
+  company?: string;
+  airportPickup?: boolean;
 }): Promise<Booking> {
   const { data, error } = await supabase.rpc('create_booking', {
     p_listing_id: params.listingId,
@@ -114,13 +131,17 @@ export async function createBooking(params: {
     p_guests: params.guests,
     p_phone: params.phone,
     p_message: params.message,
+    p_on_behalf_name: params.onBehalfName ?? '',
+    p_on_behalf_phone: params.onBehalfPhone ?? '',
+    p_company: params.company ?? '',
+    p_airport_pickup: params.airportPickup ?? false,
   });
   if (error) throw error;
   return data as Booking;
 }
 
-export async function cancelBooking(id: string): Promise<Booking> {
-  const { data, error } = await supabase.rpc('cancel_booking', { p_booking_id: id });
+export async function cancelBooking(id: string, reason = ''): Promise<Booking> {
+  const { data, error } = await supabase.rpc('cancel_booking', { p_booking_id: id, p_reason: reason });
   if (error) throw error;
   return data as Booking;
 }
@@ -190,7 +211,6 @@ export async function hostBookings(listingIds: string[]): Promise<Booking[]> {
     .from('bookings')
     .select(BOOKING_WITH_LISTING)
     .in('listing_id', listingIds)
-    .in('status', ['en_attente_paiement', 'confirmee', 'terminee'])
     .order('check_in', { ascending: true });
   if (error) throw error;
   return data as Booking[];
@@ -272,7 +292,10 @@ export async function getProfile(id: string): Promise<Profile | null> {
   return data as Profile | null;
 }
 
-export async function updateProfile(id: string, patch: Partial<Pick<Profile, 'full_name' | 'phone' | 'role'>>): Promise<Profile> {
+export async function updateProfile(
+  id: string,
+  patch: Partial<Pick<Profile, 'full_name' | 'phone' | 'role' | 'payout_method' | 'payout_number'>>,
+): Promise<Profile> {
   const { data, error } = await supabase.from('profiles').update(patch).eq('id', id).select('*').single();
   if (error) throw error;
   return data as Profile;
@@ -288,8 +311,20 @@ export async function adminListings(status: ListingStatus | 'tous'): Promise<Lis
   return (data as Listing[]).map(sortPhotos);
 }
 
-export async function adminReviewListing(id: string, status: ListingStatus, notes: string): Promise<void> {
-  const { error } = await supabase.rpc('admin_review_listing', { p_listing_id: id, p_status: status, p_notes: notes });
+export async function adminReviewListing(
+  id: string,
+  status: ListingStatus,
+  notes: string,
+  ownershipChecked: boolean,
+  photosByTeam: boolean,
+): Promise<void> {
+  const { error } = await supabase.rpc('admin_review_listing', {
+    p_listing_id: id,
+    p_status: status,
+    p_notes: notes,
+    p_ownership_checked: ownershipChecked,
+    p_photos_by_team: photosByTeam,
+  });
   if (error) throw error;
 }
 
@@ -305,5 +340,273 @@ export async function adminBookings(): Promise<Booking[]> {
 
 export async function adminConfirmPaid(id: string): Promise<void> {
   const { error } = await supabase.rpc('admin_confirm_booking_paid', { p_booking_id: id });
+  if (error) throw error;
+}
+
+// ---------------------------------------------------------------- Réglages
+
+export async function getSettings(): Promise<AppSettings | null> {
+  const { data, error } = await supabase.from('app_settings').select('*').eq('id', true).maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const n = (v: unknown) => (v === null || v === undefined ? null : Number(v));
+  return {
+    ...(data as AppSettings),
+    service_fee_rate: Number(data.service_fee_rate),
+    host_fee_rate: Number(data.host_fee_rate ?? 0.1),
+    usd_to_cdf_rate: n(data.usd_to_cdf_rate),
+    airport_pickup_price_usd: n(data.airport_pickup_price_usd),
+  };
+}
+
+export async function saveSettings(patch: Partial<AppSettings>): Promise<void> {
+  const { error } = await supabase
+    .from('app_settings')
+    .update({ ...patch, updated_at: new Date().toISOString() })
+    .eq('id', true);
+  if (error) throw error;
+}
+
+// ---------------------------------------------------------------- Avis
+
+export async function reviewStats(listingIds: string[]): Promise<Record<string, ReviewStats>> {
+  if (!listingIds.length) return {};
+  const { data, error } = await supabase.from('listing_review_stats').select('*').in('listing_id', listingIds);
+  if (error) return {};
+  const out: Record<string, ReviewStats> = {};
+  for (const r of data as ReviewStats[]) out[r.listing_id] = { ...r, avg_rating: Number(r.avg_rating) };
+  return out;
+}
+
+export async function listingReviews(listingId: string): Promise<Review[]> {
+  const { data, error } = await supabase
+    .from('reviews')
+    .select('*')
+    .eq('listing_id', listingId)
+    .order('created_at', { ascending: false })
+    .limit(50);
+  if (error) throw error;
+  return data as Review[];
+}
+
+export async function bookingReview(bookingId: string): Promise<Review | null> {
+  const { data, error } = await supabase.from('reviews').select('*').eq('booking_id', bookingId).maybeSingle();
+  if (error) throw error;
+  return data as Review | null;
+}
+
+export async function hostReviews(listingIds: string[]): Promise<Review[]> {
+  if (!listingIds.length) return [];
+  const { data, error } = await supabase
+    .from('reviews')
+    .select('*')
+    .in('listing_id', listingIds)
+    .order('created_at', { ascending: false })
+    .limit(100);
+  if (error) throw error;
+  return data as Review[];
+}
+
+export async function leaveReview(bookingId: string, rating: number, realityMatched: boolean, comment: string): Promise<Review> {
+  const { data, error } = await supabase.rpc('leave_review', {
+    p_booking_id: bookingId,
+    p_rating: rating,
+    p_reality_matched: realityMatched,
+    p_comment: comment,
+  });
+  if (error) throw error;
+  return data as Review;
+}
+
+export async function replyReview(reviewId: string, reply: string): Promise<Review> {
+  const { data, error } = await supabase.rpc('reply_review', { p_review_id: reviewId, p_reply: reply });
+  if (error) throw error;
+  return data as Review;
+}
+
+// ---------------------------------------------------------------- Séjour : arrivée, incidents, état des lieux, messages
+
+export async function markArrived(bookingId: string): Promise<Booking> {
+  const { data, error } = await supabase.rpc('mark_arrived', { p_booking_id: bookingId });
+  if (error) throw error;
+  return data as Booking;
+}
+
+export async function hostCancelBooking(bookingId: string, reason: string): Promise<Booking> {
+  const { data, error } = await supabase.rpc('host_cancel_booking', { p_booking_id: bookingId, p_reason: reason });
+  if (error) throw error;
+  return data as Booking;
+}
+
+export async function reportIncident(bookingId: string, kind: IncidentKind, description: string): Promise<Incident> {
+  const { data, error } = await supabase.rpc('report_incident', {
+    p_booking_id: bookingId,
+    p_kind: kind,
+    p_description: description,
+  });
+  if (error) throw error;
+  return data as Incident;
+}
+
+export async function bookingIncidents(bookingId: string): Promise<Incident[]> {
+  const { data, error } = await supabase
+    .from('incidents')
+    .select('*')
+    .eq('booking_id', bookingId)
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return data as Incident[];
+}
+
+export async function guestCard(bookingId: string): Promise<GuestCard | null> {
+  const { data, error } = await supabase.rpc('booking_guest_card', { p_booking_id: bookingId });
+  if (error) throw error;
+  return ((data as GuestCard[]) ?? [])[0] ?? null;
+}
+
+export async function bookingMessages(bookingId: string): Promise<BookingMessage[]> {
+  const { data, error } = await supabase
+    .from('booking_messages')
+    .select('*')
+    .eq('booking_id', bookingId)
+    .order('created_at', { ascending: true })
+    .limit(300);
+  if (error) throw error;
+  return data as BookingMessage[];
+}
+
+export async function sendMessage(bookingId: string, body: string): Promise<void> {
+  const { error } = await supabase.from('booking_messages').insert({ booking_id: bookingId, body });
+  if (error) throw error;
+}
+
+export const STAY_BUCKET = 'stay-photos';
+
+export async function stayPhotos(bookingId: string): Promise<Array<StayPhoto & { url: string }>> {
+  const { data, error } = await supabase
+    .from('stay_photos')
+    .select('*')
+    .eq('booking_id', bookingId)
+    .order('created_at', { ascending: true });
+  if (error) throw error;
+  const rows = data as StayPhoto[];
+  if (!rows.length) return [];
+  const { data: signed } = await supabase.storage
+    .from(STAY_BUCKET)
+    .createSignedUrls(rows.map((r) => r.storage_path), 3600);
+  return rows.map((r, i) => ({ ...r, url: signed?.[i]?.signedUrl ?? '' }));
+}
+
+export async function uploadStayPhoto(bookingId: string, userId: string, moment: 'arrivee' | 'depart', file: File): Promise<void> {
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const path = `${bookingId}/${moment}-${crypto.randomUUID()}.${ext}`;
+  const { error: upErr } = await supabase.storage.from(STAY_BUCKET).upload(path, file, { contentType: file.type, upsert: false });
+  if (upErr) throw upErr;
+  const { error } = await supabase
+    .from('stay_photos')
+    .insert({ booking_id: bookingId, moment, storage_path: path, uploaded_by: userId });
+  if (error) throw error;
+}
+
+// ---------------------------------------------------------------- Calendrier Airbnb / Booking
+
+export function calendarExportUrl(listingId: string): string {
+  const base = (import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? '';
+  return `${base.replace(/\/$/, '')}/functions/v1/calendar?listing=${listingId}`;
+}
+
+export async function getCalendarSync(listingId: string): Promise<CalendarSync | null> {
+  const { data, error } = await supabase.from('listing_calendar_sync').select('*').eq('listing_id', listingId).maybeSingle();
+  if (error) throw error;
+  return data as CalendarSync | null;
+}
+
+export async function saveCalendarUrl(listingId: string, url: string): Promise<void> {
+  const { error } = await supabase
+    .from('listing_calendar_sync')
+    .upsert({ listing_id: listingId, import_url: url.trim(), updated_at: new Date().toISOString() });
+  if (error) throw error;
+}
+
+export async function syncCalendar(listingId: string): Promise<string> {
+  const { data, error } = await supabase.functions.invoke('calendar-sync', { body: { listing_id: listingId } });
+  if (error) {
+    const ctx = (error as { context?: Response }).context;
+    const body = ctx ? await ctx.json().catch(() => null) : null;
+    throw new Error(body?.error ?? error.message);
+  }
+  return (data as { result: string }).result;
+}
+
+// ---------------------------------------------------------------- Équipe : suivi après paiement
+
+export async function adminIncidents(onlyOpen: boolean): Promise<Array<Incident & { booking?: Booking }>> {
+  let q = supabase
+    .from('incidents')
+    .select(`*, booking:bookings(${BOOKING_WITH_LISTING})`)
+    .order('created_at', { ascending: false })
+    .limit(200);
+  if (onlyOpen) q = q.neq('status', 'resolu');
+  const { data, error } = await q;
+  if (error) throw error;
+  return data as Array<Incident & { booking?: Booking }>;
+}
+
+export async function adminUpdateIncident(id: string, status: Incident['status'], resolution: string): Promise<void> {
+  const { error } = await supabase.rpc('admin_update_incident', { p_incident_id: id, p_status: status, p_resolution: resolution });
+  if (error) throw error;
+}
+
+export async function adminPayouts(): Promise<Booking[]> {
+  const { data, error } = await supabase
+    .from('bookings')
+    .select(BOOKING_WITH_LISTING)
+    .eq('payout_status', 'a_verser')
+    .in('status', ['confirmee', 'terminee', 'annulee'])
+    .gt('host_payout_usd', 0)
+    .order('check_in', { ascending: true })
+    .limit(200);
+  if (error) throw error;
+  return data as Booking[];
+}
+
+export async function adminRefunds(): Promise<Booking[]> {
+  const { data, error } = await supabase
+    .from('bookings')
+    .select(BOOKING_WITH_LISTING)
+    .eq('refund_status', 'a_rembourser')
+    .order('cancelled_at', { ascending: true })
+    .limit(200);
+  if (error) throw error;
+  return data as Booking[];
+}
+
+export async function adminMarkPayout(bookingId: string, reference: string): Promise<void> {
+  const { error } = await supabase.rpc('admin_mark_payout', { p_booking_id: bookingId, p_reference: reference });
+  if (error) throw error;
+}
+
+export async function adminMarkRefunded(bookingId: string): Promise<void> {
+  const { error } = await supabase.rpc('admin_mark_refunded', { p_booking_id: bookingId });
+  if (error) throw error;
+}
+
+export async function adminProfiles(search: string): Promise<Profile[]> {
+  let q = supabase.from('profiles').select('*').order('created_at', { ascending: false }).limit(100);
+  if (search.trim()) q = q.or(`full_name.ilike.%${search.trim().replace(/[%,()]/g, '')}%,phone.ilike.%${search.trim().replace(/[%,()]/g, '')}%`);
+  const { data, error } = await q;
+  if (error) throw error;
+  return data as Profile[];
+}
+
+export async function adminProfilesByIds(ids: string[]): Promise<Record<string, Profile>> {
+  if (!ids.length) return {};
+  const { data, error } = await supabase.from('profiles').select('*').in('id', ids);
+  if (error) throw error;
+  return Object.fromEntries((data as Profile[]).map((p) => [p.id, p]));
+}
+
+export async function adminSetIdentityVerified(userId: string, verified: boolean): Promise<void> {
+  const { error } = await supabase.rpc('admin_set_identity_verified', { p_user_id: userId, p_verified: verified });
   if (error) throw error;
 }

@@ -28,13 +28,14 @@ export function adminClient(): SupabaseClient {
 }
 
 /** Montant à demander à CinetPay, dans la devise choisie. */
-export function amountInCurrency(totalUsd: number): { amount: number; currency: string } {
+export function amountInCurrency(totalUsd: number, settingsRate?: number | null): { amount: number; currency: string } {
   const currency = (Deno.env.get('CINETPAY_CURRENCY') ?? 'USD').toUpperCase();
   if (currency === 'USD') {
     return { amount: Math.ceil(totalUsd), currency };
   }
-  // CDF : taux fixé par l'équipe dans les secrets, arrondi au multiple de 5 supérieur
-  const rate = Number(requireEnv('USD_TO_CDF_RATE'));
+  // CDF : taux réglé par l'équipe dans l'écran Équipe (ou à défaut dans les
+  // secrets), arrondi au multiple de 5 supérieur
+  const rate = Number(settingsRate ?? requireEnv('USD_TO_CDF_RATE'));
   if (!Number.isFinite(rate) || rate <= 0) throw new Error('USD_TO_CDF_RATE invalide');
   return { amount: Math.ceil((totalUsd * rate) / 5) * 5, currency };
 }

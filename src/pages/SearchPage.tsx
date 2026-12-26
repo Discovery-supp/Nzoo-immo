@@ -5,9 +5,10 @@ import SearchBar from '../components/SearchBar';
 import { searchToQuery } from '../lib/search';
 import ListingCard from '../components/ListingCard';
 import { EmptyState, ErrorBox, Spinner } from '../components/ui';
-import { searchListings } from '../lib/api';
+import { reviewStats, searchListings } from '../lib/api';
+import { nightsBetween } from '../lib/format';
 import { errorMessage } from '../lib/supabase';
-import type { Listing, SearchFilters } from '../lib/types';
+import type { Listing, ReviewStats, SearchFilters } from '../lib/types';
 
 export default function SearchPage() {
   const [params] = useSearchParams();
@@ -24,15 +25,20 @@ export default function SearchPage() {
     [params],
   );
   const [rows, setRows] = useState<Listing[] | null>(null);
+  const [stats, setStats] = useState<Record<string, ReviewStats>>({});
   const [error, setError] = useState('');
 
   useEffect(() => {
     setRows(null);
     setError('');
     searchListings(filters)
-      .then(setRows)
+      .then(async (r) => {
+        setRows(r);
+        setStats(await reviewStats(r.map((l) => l.id)));
+      })
       .catch((e) => setError(errorMessage(e)));
   }, [filters]);
+  const nights = filters.checkIn && filters.checkOut ? nightsBetween(filters.checkIn, filters.checkOut) : 0;
 
   const update = (patch: Partial<SearchFilters>) => navigate(`/logements${searchToQuery({ ...filters, ...patch })}`);
   const carry = searchToQuery({ checkIn: filters.checkIn, checkOut: filters.checkOut, guests: filters.guests });
@@ -77,11 +83,11 @@ export default function SearchPage() {
           <>
             <p className="mb-4 text-sm text-primary-500">
               {rows.length} logement{rows.length > 1 ? 's' : ''} {filters.commune ? `à ${filters.commune}` : 'à Kinshasa'}
-              {filters.checkIn && filters.checkOut ? ', libres sur vos dates' : ''}
+              {filters.checkIn && filters.checkOut ? ', libres sur vos dates. Le prix affiché est le prix payé.' : ''}
             </p>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {rows.map((l) => (
-                <ListingCard key={l.id} listing={l} query={carry} />
+                <ListingCard key={l.id} listing={l} query={carry} stats={stats[l.id]} nights={nights} />
               ))}
             </div>
           </>

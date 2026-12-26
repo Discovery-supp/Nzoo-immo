@@ -31,3 +31,20 @@ export function nightsBetween(checkIn: string, checkOut: string): number {
 export function plural(n: number, one: string, many: string): string {
   return `${n} ${n > 1 ? many : one}`;
 }
+
+const cdf = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+
+/** Francs congolais, arrondis à la centaine. */
+export function formatCdf(value: number): string {
+  return `${cdf.format(Math.round(value / 100) * 100)} FC`;
+}
+
+/** « il y a 12 jours », pour dater une vérification. */
+export function daysAgo(iso: string): string {
+  const days = Math.floor((Date.now() - Date.parse(iso)) / 86_400_000);
+  if (days <= 0) return 'aujourd\'hui';
+  if (days === 1) return 'hier';
+  if (days < 60) return `il y a ${days} jours`;
+  const months = Math.floor(days / 30);
+  return `il y a ${months} mois`;
+}

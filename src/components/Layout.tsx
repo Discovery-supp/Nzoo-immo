@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { Menu, X, MessageCircle, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { SUPPORT_WHATSAPP } from '../lib/constants';
+import { useSettings } from '../context/SettingsContext';
 
 function NavItem({ to, children, onClick }: { to: string; children: ReactNode; onClick?: () => void }) {
   return (
@@ -20,6 +20,8 @@ function NavItem({ to, children, onClick }: { to: string; children: ReactNode; o
 
 export default function Layout({ children }: { children: ReactNode }) {
   const { user, profile, signOut } = useAuth();
+  const { settings, whatsappLink } = useSettings();
+  const wa = whatsappLink();
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const close = () => setOpen(false);
@@ -27,6 +29,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   const links = (
     <>
       <NavItem to="/logements" onClick={close}>Logements</NavItem>
+      <NavItem to="/garanties" onClick={close}>Nos garanties</NavItem>
       {user && <NavItem to="/mes-voyages" onClick={close}>Mes séjours</NavItem>}
       {profile && (profile.role === 'hote' || profile.role === 'admin') && (
         <NavItem to="/hote" onClick={close}>Espace hôte</NavItem>
@@ -112,22 +115,19 @@ export default function Layout({ children }: { children: ReactNode }) {
           </div>
           <div className="space-y-2">
             <p className="flex items-center gap-2 font-semibold text-nzoo-dark"><ShieldCheck className="h-4 w-4" /> Notre promesse</p>
-            <p>Courant, eau, sécurité et accès vérifiés avant la mise en ligne. Prix final affiché avant de payer.</p>
+            <p>Courant, eau, sécurité et accès vérifiés avant la mise en ligne. Le prix affiché est le prix payé. Relogé si l'hôte annule.</p>
+            <p><Link to="/garanties" className="underline">Toutes nos garanties</Link></p>
           </div>
           <div className="space-y-2">
             <p className="font-semibold text-nzoo-dark">Besoin d'aide ?</p>
-            {SUPPORT_WHATSAPP ? (
-              <a
-                className="inline-flex items-center gap-2 font-medium text-emerald-700"
-                href={`https://wa.me/${SUPPORT_WHATSAPP}`}
-                target="_blank"
-                rel="noreferrer"
-              >
+            {wa ? (
+              <a className="inline-flex items-center gap-2 font-medium text-emerald-700" href={wa} target="_blank" rel="noreferrer">
                 <MessageCircle className="h-4 w-4" /> Écrivez-nous sur WhatsApp
               </a>
             ) : (
               <p>Notre équipe à Kinshasa vous répond.</p>
             )}
+            <p>Réponse en {settings.support_reply_minutes} minutes environ, {settings.support_hours}.</p>
             <p>
               <Link to="/compte" className="underline">Proposer mon logement</Link>
             </p>

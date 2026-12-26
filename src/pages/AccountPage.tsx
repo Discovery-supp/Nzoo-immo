@@ -1,11 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Home, BadgeCheck } from 'lucide-react';
-import { Button, ErrorBox, Field, Input, PageTitle, Spinner } from '../components/ui';
+import { Button, ErrorBox, Field, Input, PageTitle, Select, Spinner } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { updateProfile } from '../lib/api';
 import { errorMessage } from '../lib/supabase';
+import { PAYOUT_METHODS } from '../lib/constants';
+import type { PayoutMethod } from '../lib/types';
 
 export default function AccountPage() {
   const { user, profile, refreshProfile } = useAuth();
@@ -13,6 +15,8 @@ export default function AccountPage() {
   const navigate = useNavigate();
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
+  const [payoutMethod, setPayoutMethod] = useState<PayoutMethod | ''>('');
+  const [payoutNumber, setPayoutNumber] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -20,6 +24,8 @@ export default function AccountPage() {
     if (profile) {
       setFullName(profile.full_name);
       setPhone(profile.phone ?? '');
+      setPayoutMethod(profile.payout_method ?? '');
+      setPayoutNumber(profile.payout_number ?? '');
     }
   }, [profile]);
 
@@ -41,7 +47,13 @@ export default function AccountPage() {
     setBusy(true);
     setError('');
     try {
-      await updateProfile(profile!.id, { full_name: fullName.trim(), phone: phone.trim() || null });
+      await updateProfile(profile!.id, {
+        full_name: fullName.trim(),
+        phone: phone.trim() || null,
+        ...(profile!.role !== 'voyageur'
+          ? { payout_method: payoutMethod || null, payout_number: payoutNumber.trim() }
+          : {}),
+      });
       await refreshProfile();
       toast('Profil enregistré.');
     } catch (err) {
@@ -72,6 +84,25 @@ export default function AccountPage() {
       <form onSubmit={save} className="space-y-4 rounded-2xl bg-white p-6 shadow-soft">
         <Field label="Nom complet"><Input value={fullName} onChange={(e) => setFullName(e.target.value)} required /></Field>
         <Field label="Téléphone"><Input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+243 …" /></Field>
+        {profile.role !== 'voyageur' && (
+          <div className="grid gap-4 rounded-xl bg-primary-50 p-4 sm:grid-cols-2">
+            <p className="text-sm font-semibold sm:col-span-2">Où recevoir vos versements</p>
+            <Field label="Mobile money">
+              <Select value={payoutMethod} onChange={(e) => setPayoutMethod(e.target.value as PayoutMethod | '')}>
+                <option value="">Choisir…</option>
+                {Object.entries(PAYOUT_METHODS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              </Select>
+            </Field>
+            <Field label="Numéro"><Input type="tel" value={payoutNumber} onChange={(e) => setPayoutNumber(e.target.value)} placeholder="+243 …" /></Field>
+            <p className="text-xs text-primary-500 sm:col-span-2">Votre part est versée sur ce numéro 24 heures après l'arrivée du voyageur.</p>
+          </div>
+        )}
+        <p className={`flex items-center gap-2 text-sm ${profile.id_verified_at ? 'text-emerald-700' : 'text-primary-500'}`}>
+          <BadgeCheck className="h-4 w-4" />
+          {profile.id_verified_at
+            ? 'Identité vérifiée par notre équipe : les hôtes le voient sur vos demandes.'
+            : 'Identité pas encore vérifiée. Notre équipe la vérifie par appel vidéo, sans garder de copie de votre pièce.'}
+        </p>
         {error && <ErrorBox>{error}</ErrorBox>}
         <Button type="submit" loading={busy}>Enregistrer</Button>
       </form>

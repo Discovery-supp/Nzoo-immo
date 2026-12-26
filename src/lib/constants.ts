@@ -1,4 +1,4 @@
-import type { BookingStatus, ListingStatus, PropertyType, RainyAccess, WaterSource } from './types';
+import type { BookingStatus, CancellationPolicy, IncidentKind, ListingStatus, PayoutMethod, PropertyType, RainyAccess, WaterSource } from './types';
 
 /** Les 24 communes de Kinshasa */
 export const COMMUNES = [
@@ -68,4 +68,46 @@ export const BOOKING_STATUS: Record<BookingStatus, { label: string; tone: string
   terminee: { label: 'Terminée', tone: 'bg-primary-50 text-primary-700' },
 };
 
+/** Numéro WhatsApp de secours si l'équipe ne l'a pas encore réglé dans l'écran Équipe. */
 export const SUPPORT_WHATSAPP = (import.meta.env.VITE_SUPPORT_WHATSAPP as string | undefined) ?? '';
+
+export const CANCELLATION_POLICIES: Record<CancellationPolicy, { label: string; rule: string }> = {
+  flexible: {
+    label: 'Flexible',
+    rule: 'Remboursement total jusqu\'à 24 h avant l\'arrivée, puis moitié du montant jusqu\'au jour d\'arrivée.',
+  },
+  moderee: {
+    label: 'Modérée',
+    rule: 'Remboursement total jusqu\'à 5 jours avant l\'arrivée, puis moitié du montant jusqu\'au jour d\'arrivée.',
+  },
+  stricte: {
+    label: 'Stricte',
+    rule: 'Moitié du montant remboursée jusqu\'à 7 jours avant l\'arrivée, rien ensuite.',
+  },
+};
+
+/** La même liste courte pour tous les logements : pas de corvées au départ. */
+export const DEPARTURE_CHECKLIST = [
+  'Rendre les clés comme convenu avec l\'hôte',
+  'Fermer les fenêtres et éteindre la climatisation',
+  'Laisser les poubelles à l\'intérieur, dans la poubelle',
+];
+
+export const INCIDENT_KINDS: Record<IncidentKind, string> = {
+  logement_different: 'Le logement ne correspond pas à l\'annonce',
+  acces_impossible: 'Impossible d\'entrer dans le logement',
+  courant: 'Problème de courant',
+  eau: 'Problème d\'eau',
+  securite: 'Problème de sécurité',
+  proprete: 'Logement sale',
+  degats: 'Dégâts constatés',
+  hote_annule: 'Annulation par l\'hôte',
+  autre: 'Autre problème',
+};
+
+export const PAYOUT_METHODS: Record<PayoutMethod, string> = {
+  orange_money: 'Orange Money',
+  mpesa: 'M-Pesa (Vodacom)',
+  airtel_money: 'Airtel Money',
+  afrimoney: 'Afrimoney',
+};

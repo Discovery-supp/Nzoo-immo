@@ -33,7 +33,11 @@ Deno.serve(async (req) => {
       return json({ error: 'Le délai de paiement est passé, refaites la réservation' }, 409);
     }
 
-    const { amount, currency } = amountInCurrency(Number(booking.total_usd));
+    const { data: settings } = await db.from('app_settings').select('usd_to_cdf_rate').eq('id', true).maybeSingle();
+    const { amount, currency } = amountInCurrency(
+      Number(booking.total_usd),
+      settings?.usd_to_cdf_rate != null ? Number(settings.usd_to_cdf_rate) : null,
+    );
     const transactionId = `NZ${Date.now()}${crypto.randomUUID().slice(0, 6)}`.toUpperCase();
     const siteUrl = requireEnv('SITE_URL').replace(/\/$/, '');
     const functionsUrl = `${requireEnv('SUPABASE_URL')}/functions/v1`;
@@ -49,7 +53,8 @@ Deno.serve(async (req) => {
       amount,
       currency,
       description: `Sejour nzoo-immo ${booking.id.slice(0, 8)}`,
-      channels: 'MOBILE_MONEY',
+      // ALL = mobile money + carte bancaire (diaspora). Réglable dans les secrets.
+      channels: Deno.env.get('CINETPAY_CHANNELS') ?? 'ALL',
       lang: 'fr',
       notify_url: `${functionsUrl}/cinetpay-notify`,
       return_url: `${siteUrl}/reservations/${booking.id}?tx=${transactionId}`,
@@ -57,6 +62,12 @@ Deno.serve(async (req) => {
       customer_surname: firstName,
       customer_email: user.email ?? '',
       customer_phone_number: booking.guest_phone || profile?.phone || '',
+      // Champs demandés par CinetPay pour le paiement par carte
+      customer_address: 'Kinshasa',
+      customer_city: 'Kinshasa',
+      customer_country: 'CD',
+      customer_state: 'CD',
+      customer_zip_code: '00000',
       metadata: booking.id,
     };
 

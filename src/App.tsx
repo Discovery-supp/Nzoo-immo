@@ -6,6 +6,7 @@ import SetupNotice from './components/SetupNotice';
 import { Spinner } from './components/ui';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
+import { SettingsProvider } from './context/SettingsContext';
 import { isConfigured } from './lib/supabase';
 import HomePage from './pages/HomePage';
 
@@ -18,6 +19,8 @@ const HostDashboard = lazy(() => import('./pages/host/HostDashboard'));
 const ListingEditor = lazy(() => import('./pages/host/ListingEditor'));
 const AdminPage = lazy(() => import('./pages/admin/AdminPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+const ReceiptPage = lazy(() => import('./pages/ReceiptPage'));
+const GuaranteesPage = lazy(() => import('./pages/GuaranteesPage'));
 const LoginPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.LoginPage })));
 const SignupPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.SignupPage })));
 const ForgotPasswordPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.ForgotPasswordPage })));
@@ -31,6 +34,7 @@ export default function App() {
     <>
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <AuthProvider>
+          <SettingsProvider>
           <ToastProvider>
             <Layout>
               <Suspense fallback={<Spinner />}>
@@ -38,6 +42,7 @@ export default function App() {
                   <Route path="/" element={<HomePage />} />
                   <Route path="/logements" element={<SearchPage />} />
                   <Route path="/logements/:id" element={<ListingPage />} />
+                  <Route path="/garanties" element={<GuaranteesPage />} />
                   <Route path="/connexion" element={<LoginPage />} />
                   <Route path="/inscription" element={<SignupPage />} />
                   <Route path="/mot-de-passe-oublie" element={<ForgotPasswordPage />} />
@@ -46,6 +51,7 @@ export default function App() {
                   <Route path="/compte" element={<AccountPage />} />
                   <Route path="/mes-voyages" element={<RequireAuth><TripsPage /></RequireAuth>} />
                   <Route path="/reservations/:id" element={<RequireAuth><BookingPage /></RequireAuth>} />
+                  <Route path="/reservations/:id/recu" element={<RequireAuth><ReceiptPage /></RequireAuth>} />
                   <Route path="/hote" element={<RequireAuth roles={['hote', 'admin']}><HostDashboard /></RequireAuth>} />
                   <Route path="/hote/logements/:id" element={<RequireAuth roles={['hote', 'admin']}><ListingEditor /></RequireAuth>} />
                   <Route path="/admin" element={<RequireAuth roles={['admin']}><AdminPage /></RequireAuth>} />
@@ -54,6 +60,7 @@ export default function App() {
               </Suspense>
             </Layout>
           </ToastProvider>
+          </SettingsProvider>
         </AuthProvider>
       </BrowserRouter>
     </>

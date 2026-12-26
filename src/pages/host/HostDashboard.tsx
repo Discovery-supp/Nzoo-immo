@@ -1,19 +1,47 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Home, CalendarDays, Pencil, Eye } from 'lucide-react';
-import { Badge, EmptyState, ErrorBox, PageTitle, Spinner } from '../../components/ui';
+import { Plus, Home, CalendarDays, Pencil, Eye, Wallet, Star, AlertTriangle } from 'lucide-react';
+import { Badge, Button, EmptyState, ErrorBox, PageTitle, Spinner, Textarea } from '../../components/ui';
+import { ReviewItem } from '../../components/Reviews';
 import { useAuth } from '../../context/AuthContext';
-import { hostBookings, hostListings } from '../../lib/api';
+import { useToast } from '../../context/ToastContext';
+import { hostBookings, hostListings, hostReviews, replyReview } from '../../lib/api';
 import { BOOKING_STATUS, LISTING_STATUS } from '../../lib/constants';
 import { formatDay, formatUsd } from '../../lib/format';
 import { errorMessage, photoUrl } from '../../lib/supabase';
-import type { Booking, Listing } from '../../lib/types';
+import type { Booking, Listing, Review } from '../../lib/types';
+
+function ReplyBox({ review, onDone }: { review: Review; onDone: () => void }) {
+  const toast = useToast();
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  async function send() {
+    setBusy(true);
+    try {
+      await replyReview(review.id, text.trim());
+      toast('Réponse publiée sous l\'avis.');
+      onDone();
+    } catch (e) {
+      toast(errorMessage(e), 'error');
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="mt-2 space-y-2">
+      <Textarea className="min-h-[60px]" maxLength={1500} value={text} onChange={(e) => setText(e.target.value)} placeholder="Votre réponse publique (une seule fois)" />
+      <Button variant="outline" disabled={text.trim().length < 2} loading={busy} onClick={send}>Répondre</Button>
+    </div>
+  );
+}
 
 export default function HostDashboard() {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const [listings, setListings] = useState<Listing[] | null>(null);
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [reviews, setReviews] = useState<Review[]>([]);
   const [error, setError] = useState('');
+  const [tick, setTick] = useState(0);
 
   useEffect(() => {
     if (!user) return;
@@ -21,15 +49,21 @@ export default function HostDashboard() {
       try {
         const ls = await hostListings(user.id);
         setListings(ls);
-        setBookings(await hostBookings(ls.map((l) => l.id)));
+        const ids = ls.map((l) => l.id);
+        setBookings(await hostBookings(ids));
+        setReviews(await hostReviews(ids).catch(() => []));
       } catch (e) {
         setError(errorMessage(e));
       }
     })();
-  }, [user]);
+  }, [user, tick]);
 
-  const upcoming = bookings.filter((b) => b.status !== 'terminee' && b.check_out >= new Date().toISOString().slice(0, 10));
-  const earned = bookings.filter((b) => b.status === 'confirmee' || b.status === 'terminee');
+  const today = new Date().toISOString().slice(0, 10);
+  const upcoming = bookings.filter((b) => (b.status === 'confirmee' || b.status === 'en_attente_paiement') && b.check_out >= today);
+  const toCome = bookings.filter((b) => b.payout_status === 'a_verser' && Number(b.host_payout_usd) > 0 && b.status !== 'en_attente_paiement');
+  const paidOut = bookings.filter((b) => b.payout_status === 'verse');
+  const sum = (rows: Booking[]) => rows.reduce((n, b) => n + Number(b.host_payout_usd), 0);
+  const unanswered = reviews.filter((r) => !r.host_replied_at);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
@@ -44,6 +78,32 @@ export default function HostDashboard() {
       />
       {error && <ErrorBox>{error}</ErrorBox>}
       {!error && listings === null && <Spinner />}
+      {listings && listings.length > 0 && profile && !profile.payout_number && (
+        <p className="mb-6 flex items-center gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <AlertTriangle className="h-4 w-4 shrink-0" /> Indiquez votre numéro mobile money dans <Link to="/compte" className="font-semibold underline">Mon compte</Link> pour recevoir vos versements.
+        </p>
+      )}
+      {listings && listings.length > 0 && (
+        <div className="mb-8 grid gap-4 sm:grid-cols-3">
+          <div className="rounded-2xl bg-white p-5 shadow-soft">
+            <p className="flex items-center gap-2 text-sm text-primary-500"><Wallet className="h-4 w-4" /> À recevoir</p>
+            <p className="mt-1 text-2xl font-bold">{formatUsd(sum(toCome))}</p>
+            <p className="text-xs text-primary-500">{toCome.length} séjour(s), versés 24 h après l'arrivée</p>
+          </div>
+          <div className="rounded-2xl bg-white p-5 shadow-soft">
+            <p className="text-sm text-primary-500">Déjà versé</p>
+            <p className="mt-1 text-2xl font-bold">{formatUsd(sum(paidOut))}</p>
+            <p className="text-xs text-primary-500">Commission prise sur les nuits seulement, jamais sur le ménage</p>
+          </div>
+          <div className="rounded-2xl bg-white p-5 shadow-soft">
+            <p className="flex items-center gap-2 text-sm text-primary-500"><Star className="h-4 w-4" /> Avis</p>
+            <p className="mt-1 text-2xl font-bold">
+              {reviews.length ? (reviews.reduce((n, r) => n + r.rating, 0) / reviews.length).toFixed(1) : '—'}
+            </p>
+            <p className="text-xs text-primary-500">{reviews.length} avis · {unanswered.length} sans réponse</p>
+          </div>
+        </div>
+      )}
 
       {listings && (
         <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
@@ -93,22 +153,35 @@ export default function HostDashboard() {
                 <ul className="divide-y divide-nzoo-gray/60">
                   {upcoming.map((b) => (
                     <li key={b.id} className="py-3 text-sm">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold">{b.listing?.title}</span>
-                        <Badge tone={BOOKING_STATUS[b.status].tone}>{BOOKING_STATUS[b.status].label}</Badge>
-                      </div>
-                      <p className="text-primary-600">{formatDay(b.check_in)} → {formatDay(b.check_out)} · {b.guests} pers.</p>
-                      {b.status === 'confirmee' && b.guest_phone && <p className="text-primary-600">Voyageur : {b.guest_phone}</p>}
-                      {b.guest_message && <p className="mt-1 italic text-primary-500">« {b.guest_message} »</p>}
+                      <Link to={`/reservations/${b.id}`} className="block hover:bg-primary-50/50">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold underline">{b.listing?.title}</span>
+                          <Badge tone={BOOKING_STATUS[b.status].tone}>{BOOKING_STATUS[b.status].label}</Badge>
+                        </div>
+                        <p className="text-primary-600">{formatDay(b.check_in)} → {formatDay(b.check_out)} · {b.guests} pers.</p>
+                        <p className="text-primary-600">Vous recevez {formatUsd(b.host_payout_usd)}</p>
+                        {b.guest_message && <p className="mt-1 italic text-primary-500">« {b.guest_message} »</p>}
+                      </Link>
                     </li>
                   ))}
                 </ul>
               )}
             </div>
-            <p className="mt-3 text-sm text-primary-600">
-              {earned.length} séjour{earned.length > 1 ? 's' : ''} payé{earned.length > 1 ? 's' : ''}, pour{' '}
-              {formatUsd(earned.reduce((n, b) => n + Number(b.price_per_night_usd) * b.nights + Number(b.cleaning_fee_usd), 0))} de nuits et de ménage.
-            </p>
+            {unanswered.length > 0 && (
+              <>
+                <h2 className="mb-3 mt-8 font-heading text-lg font-bold">Avis sans réponse</h2>
+                <div className="rounded-2xl bg-white p-4 shadow-soft">
+                  <ul className="divide-y divide-nzoo-gray/60">
+                    {unanswered.map((r) => (
+                      <li key={r.id} className="pb-3">
+                        <ul><ReviewItem review={r} /></ul>
+                        <ReplyBox review={r} onDone={() => setTick((t) => t + 1)} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </>
+            )}
           </section>
         </div>
       )}

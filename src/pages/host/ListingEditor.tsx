@@ -1,12 +1,16 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Trash2, ImagePlus, Lock, CalendarX } from 'lucide-react';
+import { Trash2, ImagePlus, Lock, CalendarX, Copy, RefreshCw } from 'lucide-react';
 import { Badge, Button, ErrorBox, Field, Input, PageTitle, Select, Spinner, Textarea } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import {
   blockedDays,
+  calendarExportUrl,
   deleteListing,
+  getCalendarSync,
+  saveCalendarUrl,
+  syncCalendar,
   getListing,
   getPrivateInfo,
   removePhoto,
@@ -15,10 +19,10 @@ import {
   setBlockedDay,
   uploadPhoto,
 } from '../../lib/api';
-import { AMENITIES, COMMUNES, LISTING_STATUS, PROPERTY_TYPES, RAINY_ACCESS, SECURITY_FEATURES, WATER_SOURCES } from '../../lib/constants';
+import { AMENITIES, CANCELLATION_POLICIES, COMMUNES, LISTING_STATUS, PROPERTY_TYPES, RAINY_ACCESS, SECURITY_FEATURES, WATER_SOURCES } from '../../lib/constants';
 import { formatDay, todayIso } from '../../lib/format';
 import { errorMessage, photoUrl } from '../../lib/supabase';
-import type { Listing, ListingDraft, ListingPhoto, ListingPrivateInfo, PropertyType, RainyAccess, WaterSource } from '../../lib/types';
+import type { CancellationPolicy, Listing, ListingDraft, ListingPhoto, ListingPrivateInfo, PropertyType, RainyAccess, WaterSource } from '../../lib/types';
 
 const EMPTY: ListingDraft = {
   title: '',
@@ -42,9 +46,20 @@ const EMPTY: ListingDraft = {
   water_source: null,
   has_water_tank: false,
   has_wifi: false,
+  wifi_mbps: null,
+  has_hot_water: false,
+  generator_hours_per_day: null,
+  generator_fuel_included: false,
   security_features: [],
   rainy_season_access: null,
+  weekly_discount_pct: 0,
+  monthly_discount_pct: 0,
+  cancellation_policy: 'moderee',
 };
+
+function numOrNull(v: string, max: number): number | null {
+  return v === '' ? null : Math.min(max, Math.max(0, Number(v)));
+}
 
 /** Ne garde que les champs modifiables par l'hôte. */
 function toDraft(l: Listing): ListingDraft {
@@ -91,6 +106,9 @@ export default function ListingEditor() {
   const [photos, setPhotos] = useState<ListingPhoto[]>([]);
   const [blocked, setBlocked] = useState<string[]>([]);
   const [newBlock, setNewBlock] = useState('');
+  const [icalUrl, setIcalUrl] = useState('');
+  const [icalResult, setIcalResult] = useState('');
+  const [syncing, setSyncing] = useState(false);
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState<'draft' | 'submit' | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -111,6 +129,11 @@ export default function ListingEditor() {
         const p = await getPrivateInfo(id);
         setPriv(p ?? { listing_id: id, address: '', access_instructions: '', host_phone: '' });
         setBlocked(await blockedDays(id));
+        const cal = await getCalendarSync(id).catch(() => null);
+        if (cal) {
+          setIcalUrl(cal.import_url);
+          setIcalResult(cal.last_synced_at ? `${cal.last_result} (${new Date(cal.last_synced_at).toLocaleString('fr-FR')})` : '');
+        }
       } catch (e) {
         setError(errorMessage(e));
       } finally {
@@ -132,6 +155,22 @@ export default function ListingEditor() {
       if (!priv.address.trim()) return 'Ajoutez l\'adresse exacte (elle reste cachée jusqu\'au paiement).';
     }
     return null;
+  }
+
+  async function runSync() {
+    if (!listing) return;
+    setSyncing(true);
+    try {
+      await saveCalendarUrl(listing.id, icalUrl);
+      const result = await syncCalendar(listing.id);
+      setIcalResult(result);
+      setBlocked(await blockedDays(listing.id));
+      toast('Calendrier synchronisé.');
+    } catch (e) {
+      toast(errorMessage(e), 'error');
+    } finally {
+      setSyncing(false);
+    }
   }
 
   async function save(submit: boolean) {
@@ -268,7 +307,18 @@ export default function ListingEditor() {
             <Field label="Prix par nuit (USD)"><Input type="number" min={5} step="1" value={draft.price_per_night_usd} onChange={(e) => set('price_per_night_usd', Number(e.target.value))} /></Field>
             <Field label="Frais de ménage (USD)"><Input type="number" min={0} step="1" value={draft.cleaning_fee_usd} onChange={(e) => set('cleaning_fee_usd', Number(e.target.value))} /></Field>
             <Field label="Nuits au minimum"><Input type="number" min={1} max={90} value={draft.min_nights} onChange={(e) => set('min_nights', Number(e.target.value))} /></Field>
+            <Field label="Réduction dès 7 nuits (%)"><Input type="number" min={0} max={50} value={draft.weekly_discount_pct} onChange={(e) => set('weekly_discount_pct', Math.min(50, Math.max(0, Number(e.target.value))))} /></Field>
+            <Field label="Réduction dès 28 nuits (%)" hint="Attire les missions et les ONG"><Input type="number" min={0} max={60} value={draft.monthly_discount_pct} onChange={(e) => set('monthly_discount_pct', Math.min(60, Math.max(0, Number(e.target.value))))} /></Field>
+            <Field label="Politique d'annulation">
+              <Select value={draft.cancellation_policy} onChange={(e) => set('cancellation_policy', e.target.value as CancellationPolicy)}>
+                {Object.entries(CANCELLATION_POLICIES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+              </Select>
+            </Field>
           </div>
+          <p className="mt-3 text-xs text-primary-500">
+            {CANCELLATION_POLICIES[draft.cancellation_policy].rule} Les voyageurs voient le prix final, ménage compris, sans frais ajoutés.
+            nzoo-immo retient sa commission sur les nuits seulement : le ménage vous revient en entier.
+          </p>
         </Section>
 
         <Section title="La réalité sur place" hint="Soyez précis : notre agent vérifie ces points, et les voyageurs les voient avant de réserver.">
@@ -292,8 +342,24 @@ export default function ListingEditor() {
               <Toggle checked={draft.has_generator} onChange={(v) => set('has_generator', v)} label="Groupe électrogène" />
               <Toggle checked={draft.has_solar} onChange={(v) => set('has_solar', v)} label="Panneaux solaires" />
               <Toggle checked={draft.has_water_tank} onChange={(v) => set('has_water_tank', v)} label="Réservoir d'eau" />
+              <Toggle checked={draft.has_hot_water} onChange={(v) => set('has_hot_water', v)} label="Eau chaude" />
               <Toggle checked={draft.has_wifi} onChange={(v) => set('has_wifi', v)} label="Wi-Fi" />
             </div>
+            {draft.has_generator && (
+              <>
+                <Field label="Groupe : heures de marche par jour">
+                  <Input type="number" min={0} max={24} value={draft.generator_hours_per_day ?? ''} onChange={(e) => set('generator_hours_per_day', numOrNull(e.target.value, 24))} />
+                </Field>
+                <div className="pt-6">
+                  <Toggle checked={draft.generator_fuel_included} onChange={(v) => set('generator_fuel_included', v)} label="Carburant du groupe compris dans le prix" />
+                </div>
+              </>
+            )}
+            {draft.has_wifi && (
+              <Field label="Débit Wi-Fi (Mb/s)" hint="Faites un test de vitesse sur place. Notre agent le mesure aussi.">
+                <Input type="number" min={0} max={2000} value={draft.wifi_mbps ?? ''} onChange={(e) => set('wifi_mbps', numOrNull(e.target.value, 2000))} />
+              </Field>
+            )}
           </div>
           <p className="mb-2 mt-5 text-sm font-medium">Sécurité</p>
           <div className="grid gap-2 sm:grid-cols-2">
@@ -353,6 +419,28 @@ export default function ListingEditor() {
               <Button variant="outline" disabled={!newBlock} onClick={() => { void toggleBlock(newBlock, true); setNewBlock(''); }}>
                 <CalendarX className="h-4 w-4" /> Bloquer
               </Button>
+            </div>
+            <div className="mt-6 rounded-xl bg-primary-50 p-4">
+              <p className="text-sm font-semibold">Déjà sur Airbnb ou Booking ? Synchronisez les calendriers</p>
+              <p className="mt-1 text-xs text-primary-600">
+                1. Collez ici le lien iCal de votre annonce (Airbnb : Calendrier &gt; Disponibilités &gt; Exporter le calendrier). Les jours pris là-bas se ferment ici.
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <Input className="min-w-[240px] flex-1" value={icalUrl} onChange={(e) => setIcalUrl(e.target.value)} placeholder="https://www.airbnb.com/calendar/ical/…" />
+                <Button variant="outline" loading={syncing} disabled={!icalUrl.trim()} onClick={runSync}><RefreshCw className="h-4 w-4" /> Synchroniser</Button>
+              </div>
+              {icalResult && <p className="mt-1 text-xs text-primary-600">Dernière synchronisation : {icalResult}</p>}
+              {listing.status === 'publie' && (
+                <>
+                  <p className="mt-3 text-xs text-primary-600">2. Collez ce lien dans Airbnb ou Booking (Importer un calendrier) pour fermer là-bas les jours réservés ici :</p>
+                  <div className="mt-1 flex gap-2">
+                    <Input readOnly value={calendarExportUrl(listing.id)} onFocus={(e) => e.target.select()} />
+                    <Button variant="outline" onClick={() => { void navigator.clipboard?.writeText(calendarExportUrl(listing.id)); toast('Lien copié.'); }} aria-label="Copier le lien">
+                      <Copy className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </>
+              )}
             </div>
             {blocked.filter((d) => d >= todayIso()).length > 0 && (
               <div className="mt-4 flex flex-wrap gap-2">
