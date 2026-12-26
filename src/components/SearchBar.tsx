@@ -20,7 +20,7 @@ export default function SearchBar({ initial, compact = false }: { initial?: Part
   }
 
   const cell = 'flex flex-col px-5 py-2 text-left';
-  const label = 'text-[11px] font-medium uppercase tracking-[0.15em] text-primary-500';
+  const label = 'text-xs font-semibold text-primary-500';
   const input = 'bg-transparent text-sm text-nzoo-dark outline-none';
 
   return (

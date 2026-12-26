@@ -267,8 +267,8 @@ export default function ListingPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
-      <p className="mb-2 text-xs font-medium uppercase tracking-[0.25em] text-gold">{listing.commune}{listing.quartier ? ` · ${listing.quartier}` : ''}</p>
-      <h1 className="font-heading text-3xl font-light leading-tight sm:text-[44px]">{listing.title}</h1>
+      <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-gold">{listing.commune}{listing.quartier ? ` · ${listing.quartier}` : ''}</p>
+      <h1 className="font-heading text-3xl font-extrabold leading-[1.05] sm:text-[46px]">{listing.title}</h1>
       <p className="mt-2 flex items-center gap-1.5 text-sm text-primary-600">
         <MapPin className="h-4 w-4" /> {listing.commune}
         {listing.quartier ? `, ${listing.quartier}` : ''}

@@ -42,6 +42,13 @@ const PROMISES = [
   },
 ];
 
+const COMMUNE_TILES = [
+  { name: 'Gombe', line: 'Affaires, ambassades, fleuve', tone: 'bg-kin-clay text-white' },
+  { name: 'Limete', line: 'Central, près du boulevard', tone: 'bg-kin-green text-night' },
+  { name: 'Ngaliema', line: 'Villas, verdure, calme', tone: 'bg-kin-sand text-nzoo-dark' },
+  { name: 'Mont-Ngafula', line: 'Collines et air frais', tone: 'border border-nzoo-gray bg-surface text-nzoo-dark' },
+];
+
 export default function HomePage() {
   const [listings, setListings] = useState<Listing[] | null>(null);
   const [stats, setStats] = useState<Record<string, ReviewStats>>({});
@@ -61,47 +68,60 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="mx-auto max-w-6xl px-4 pb-4 pt-14 text-center sm:pt-20">
-        <p className="mb-5 text-xs font-medium uppercase tracking-[0.3em] text-gold">Kinshasa · logements vérifiés sur place</p>
-        <h1 className="mx-auto max-w-4xl font-heading text-4xl font-light leading-[1.08] sm:text-6xl">
-          Séjourner à Kinshasa, <span className="font-semibold">sans mauvaise surprise.</span>
-        </h1>
-        <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-primary-500 sm:text-lg">
-          Chaque logement est visité par notre équipe : courant, eau, sécurité. Le prix affiché est le prix payé, et nous vous relogeons si la réalité diffère.
-        </p>
-        <div className="mx-auto mt-10 max-w-4xl">
+      <section className="mx-auto max-w-6xl px-4 pt-4 sm:pt-6">
+        <div className="relative overflow-hidden rounded-[2rem] bg-[#C9B79C]">
+          {heroPhoto && (
+            <img src={photoUrl(heroPhoto.storage_path)} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          )}
+          <div className="relative flex min-h-[460px] items-end p-4 sm:min-h-[520px] sm:p-8">
+            <div className="max-w-xl rounded-3xl bg-surface p-6 shadow-medium sm:p-8">
+              <p className="mb-3 inline-flex items-center gap-2 text-sm font-semibold text-gold">
+                <BadgeCheck className="h-4 w-4" /> Chaque logement est visité par notre équipe
+              </p>
+              <h1 className="font-heading text-4xl font-extrabold leading-[1.02] sm:text-[52px]">Mbote ! Posez vos valises à Kin.</h1>
+              <p className="mt-4 text-base leading-relaxed text-primary-600 sm:text-lg">
+                Des logements vérifiés un par un, un prix sans surprise, et quelqu'un de chez nous au bout du fil.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="relative z-10 mx-2 -mt-6 sm:mx-10">
           <SearchBar />
         </div>
       </section>
 
-      {heroPhoto && listings?.[0] && (
-        <section className="mx-auto mt-12 max-w-6xl px-4">
-          <Link to={`/logements/${listings[0].id}`} className="group relative block overflow-hidden rounded-[2rem]">
-            <img src={photoUrl(heroPhoto.storage_path)} alt={listings[0].title} className="h-[260px] w-full object-cover transition duration-700 group-hover:scale-[1.02] sm:h-[420px]" />
-            <div className="absolute inset-x-0 bottom-0 bg-night/75 px-6 py-4 text-left backdrop-blur sm:px-8">
-              <p className="text-[11px] uppercase tracking-[0.2em] text-gold">À la une · {listings[0].commune}</p>
-              <p className="mt-1 font-heading text-lg font-semibold sm:text-xl">{listings[0].title}</p>
-            </div>
-          </Link>
-        </section>
-      )}
+      <section className="mx-auto mt-16 max-w-6xl px-4">
+        <h2 className="mb-5 font-heading text-3xl font-extrabold">Par commune</h2>
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {COMMUNE_TILES.map((c) => (
+            <Link
+              key={c.name}
+              to={`/logements?commune=${encodeURIComponent(c.name)}`}
+              className={`flex min-h-[120px] flex-col justify-between rounded-3xl p-5 transition hover:-translate-y-0.5 ${c.tone}`}
+            >
+              <span className="font-heading text-2xl font-bold">{c.name}</span>
+              <span className="text-sm">{c.line}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
 
-      <section className="mx-auto mt-20 max-w-6xl px-4">
-        <div className="mb-8 flex items-end justify-between gap-4">
-          <h2 className="font-heading text-2xl font-light sm:text-[34px]">La sélection <span className="font-semibold">du moment</span></h2>
-          <Link to="/logements" className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-gold hover:underline">
+      <section className="mx-auto mt-16 max-w-6xl px-4">
+        <div className="mb-5 flex items-end justify-between gap-4">
+          <h2 className="font-heading text-3xl font-extrabold">Coups de cœur de l'équipe</h2>
+          <Link to="/logements" className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-gold hover:underline">
             Tout voir <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
         {listings === null ? (
           <Spinner />
         ) : listings.length === 0 ? (
-          <p className="rounded-3xl border border-nzoo-gray bg-surface p-8 text-center text-sm text-primary-500">
+          <p className="rounded-3xl bg-surface p-8 text-center text-sm text-primary-500">
             Les premiers logements arrivent bientôt. Vous êtes propriétaire ?{' '}
             <Link to="/compte" className="font-semibold underline">Proposez votre logement</Link>.
           </p>
         ) : (
-          <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {listings.map((l) => (
               <ListingCard key={l.id} listing={l} stats={stats[l.id]} />
             ))}
@@ -109,38 +129,37 @@ export default function HomePage() {
         )}
       </section>
 
-      <section className="mx-auto mt-20 max-w-6xl px-4">
-        <h2 className="mb-8 font-heading text-2xl font-light sm:text-[34px]">La promesse <span className="font-semibold">nzoo-immo</span></h2>
-        <div className="grid gap-px overflow-hidden rounded-3xl border border-nzoo-gray bg-nzoo-gray sm:grid-cols-2 lg:grid-cols-3">
-          {PROMISES.map((p, i) => (
-            <div key={p.title} className="bg-surface-3 p-7">
-              <div className="mb-4 flex items-center justify-between text-gold">
-                <span className="text-xs tracking-[0.2em]">{String(i + 1).padStart(2, '0')}</span>
-                {p.icon}
+      <section className="mt-20 bg-kin-green text-night">
+        <div className="mx-auto max-w-6xl px-4 py-14">
+          <h2 className="mb-8 font-heading text-3xl font-extrabold text-surface">Nos promesses</h2>
+          <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+            {PROMISES.map((p) => (
+              <div key={p.title}>
+                <p className="mb-2 flex items-center gap-2 font-heading text-xl font-bold text-kin-sand">
+                  {p.icon} {p.title}
+                </p>
+                <p className="text-[15px] leading-relaxed text-night/90">{p.text}</p>
               </div>
-              <h3 className="font-heading text-lg font-semibold">{p.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-primary-500">{p.text}</p>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
-      <section className="mx-auto mt-20 max-w-6xl px-4">
-        <div className="grid gap-10 rounded-[2rem] border border-nzoo-gray bg-surface p-8 sm:p-10 md:grid-cols-2">
+      <section className="mx-auto mt-16 max-w-6xl px-4">
+        <div className="grid gap-10 rounded-[2rem] border-2 border-dashed border-nzoo-gray-darker p-8 sm:p-10 md:grid-cols-2">
           <div>
-            <p className="mb-3 text-xs uppercase tracking-[0.25em] text-gold">Propriétaires</p>
-            <h2 className="font-heading text-2xl font-light sm:text-3xl">Vous avez un logement <span className="font-semibold">à Kinshasa ?</span></h2>
-            <p className="mt-3 text-primary-500">
-              Décrivez-le en quelques minutes. Nous passons le vérifier, nous le mettons en ligne, et vous recevez des voyageurs qui ont déjà payé.
+            <h2 className="font-heading text-3xl font-extrabold">Votre maison peut recevoir.</h2>
+            <p className="mt-3 text-primary-600">
+              Décrivez votre logement en quelques minutes. Nous passons le vérifier, nous le mettons en ligne, et vous recevez des voyageurs qui ont déjà payé.
             </p>
             <p className="mt-4 flex items-start gap-2 text-sm text-primary-600">
               <Percent className="mt-0.5 h-4 w-4 shrink-0 text-gold" /> {Math.round(settings.host_fee_rate * 100)} % de commission sur les nuits seulement, rien sur le ménage. Versement sur votre mobile money {settings.payout_delay_hours} h après l'arrivée. Calendrier synchronisé avec Airbnb et Booking.
             </p>
-            <Link to="/compte" className="mt-6 inline-flex rounded-full bg-gold px-6 py-3 text-sm font-semibold text-night hover:bg-gold-dark">
-              Proposer mon logement
+            <Link to="/compte" className="mt-6 inline-flex rounded-2xl bg-gold px-6 py-3 font-semibold text-night hover:bg-gold-dark">
+              Devenir hôte
             </Link>
           </div>
-          <ol className="space-y-4 text-sm">
+          <ol className="space-y-4 text-[15px]">
             {[
               'Créez votre compte et décrivez votre logement avec des photos.',
               'Un agent nzoo-immo passe vérifier le courant, l\'eau, la sécurité et l\'accès.',
@@ -148,15 +167,15 @@ export default function HomePage() {
               'Les voyageurs réservent et paient par mobile money.',
             ].map((step, i) => (
               <li key={step} className="flex gap-4">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gold/60 text-xs text-gold">{String(i + 1).padStart(2, '0')}</span>
-                <span className="pt-1.5 text-primary-600">{step}</span>
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-kin-green font-heading font-bold text-night">{i + 1}</span>
+                <span className="pt-1.5 text-primary-700">{step}</span>
               </li>
             ))}
           </ol>
         </div>
         <p className="mt-8 flex flex-wrap items-center justify-center gap-2 text-sm text-primary-500">
           <MessageCircle className="h-4 w-4 text-gold" /> Un souci pendant le séjour ? Notre équipe à Kinshasa vous répond.{' '}
-          <Link to="/garanties" className="font-semibold text-nzoo-dark underline">Nos garanties</Link>
+          <Link to="/garanties" className="font-semibold text-nzoo-dark underline">Nos promesses</Link>
         </p>
       </section>
     </>

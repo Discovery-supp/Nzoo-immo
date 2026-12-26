@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Outfit:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,8 +6,8 @@
 
 @layer base {
   html {
-    font-family: 'Sora', system-ui, sans-serif;
-    color-scheme: dark;
+    font-family: 'Outfit', system-ui, sans-serif;
+    color-scheme: light;
     -webkit-tap-highlight-color: transparent;
   }
   body {
@@ -17,12 +17,12 @@
     @apply font-heading tracking-tight;
   }
   ::selection {
-    background: #E3A43A;
-    color: #0B1220;
+    background: #B4472A;
+    color: #FBF7F0;
   }
   select option {
-    background: #131C2E;
-    color: #F2F4F8;
+    background: #FBF7F0;
+    color: #16332A;
   }
   input[type='date'] {
     min-height: 1.5rem;

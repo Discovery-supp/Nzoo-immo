@@ -44,7 +44,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-40 border-b border-nzoo-gray/70 bg-night/85 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <Link to="/" className="flex items-center gap-2" onClick={close}>
-            <img src="/logo-nzoo-immo-header-dark.svg" alt="nzoo-immo" className="h-9 w-auto" />
+            <img src="/logo-nzoo-immo-header-kin.svg" alt="nzoo-immo" className="h-9 w-auto" />
           </Link>
           <nav className="hidden items-center gap-1 md:flex">{links}</nav>
           <div className="hidden items-center gap-2 md:flex">
@@ -110,7 +110,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <footer className="mt-20 border-t border-nzoo-gray/70 bg-surface-3">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm text-primary-600 sm:grid-cols-3">
           <div>
-            <img src="/logo-nzoo-immo-header-dark.svg" alt="nzoo-immo" className="mb-3 h-8 w-auto" />
+            <img src="/logo-nzoo-immo-header-kin.svg" alt="nzoo-immo" className="mb-3 h-8 w-auto" />
             <p>Logements à la nuit à Kinshasa, vérifiés sur place par notre équipe.</p>
           </div>
           <div className="space-y-2">
