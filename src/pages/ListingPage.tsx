@@ -261,6 +261,11 @@ export default function ListingPage() {
         {listing.landmark ? ` · près de ${listing.landmark}` : ''}
       </p>
 
+      {listing.title.startsWith('(Démo)') && (
+        <p className="mt-3 rounded-xl bg-primary-50 px-4 py-2 text-sm text-primary-700">
+          Annonce fictive de démonstration, pour essayer le site. Photos d'illustration Pexels, qui ne montrent pas un vrai logement.
+        </p>
+      )}
       {listing.status !== 'publie' && (
         <p className="mt-3 rounded-xl bg-amber-50 px-4 py-2 text-sm text-amber-800">
           Aperçu : ce logement n'est pas encore visible par les voyageurs.

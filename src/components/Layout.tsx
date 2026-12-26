@@ -133,7 +133,10 @@ export default function Layout({ children }: { children: ReactNode }) {
             </p>
           </div>
         </div>
-        <p className="pb-6 text-center text-xs text-primary-400">© {new Date().getFullYear()} nzoo-immo · Kinshasa</p>
+        <p className="pb-6 text-center text-xs text-primary-400">
+          © {new Date().getFullYear()} nzoo-immo · Kinshasa · Photos des annonces de démonstration :{' '}
+          <a href="https://www.pexels.com" target="_blank" rel="noreferrer" className="underline">Pexels</a>
+        </p>
       </footer>
     </div>
   );

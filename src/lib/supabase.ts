@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { DEMO_PHOTO_IDS, pexelsUrl } from './demoPhotos';
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -20,6 +21,11 @@ export const supabase = createClient(url || 'https://non-configure.invalid', ano
 export const PHOTO_BUCKET = 'listing-photos';
 
 export function photoUrl(path: string): string {
+  // Annonces de démonstration : photos d'illustration Pexels (voir docs/photos-demo.md)
+  if (path.startsWith('demo/')) {
+    const id = DEMO_PHOTO_IDS[path];
+    if (id) return pexelsUrl(id);
+  }
   return supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
 }
 
