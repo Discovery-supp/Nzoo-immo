@@ -39,10 +39,10 @@ export function ReviewsSection({ reviews, stats }: { reviews: Review[]; stats?: 
         <div className="rounded-2xl bg-surface p-5 shadow-soft">
           <div className="flex flex-wrap items-center gap-4 border-b border-nzoo-gray/60 pb-3 text-sm">
             <span className="inline-flex items-center gap-2 text-lg font-bold">
-              {stats.avg_rating.toFixed(1)} <Stars value={stats.avg_rating} />
+              {stats.avg_rating.toFixed(1).replace('.', ',')} <Stars value={stats.avg_rating} />
             </span>
             <span>{stats.review_count} avis</span>
-            <span className="text-emerald-700">{stats.reality_match_pct} % disent que la réalité correspond à la fiche</span>
+            <span className="text-gold">{stats.reality_match_pct} % disent que la réalité correspond à la fiche</span>
           </div>
           <ul className="divide-y divide-nzoo-gray/60">
             {reviews.map((r) => <ReviewItem key={r.id} review={r} />)}
