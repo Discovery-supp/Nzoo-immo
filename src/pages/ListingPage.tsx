@@ -441,6 +441,11 @@ export default function ListingPage() {
                 </div>
                 <div>
                   <h2 className="text-xl font-semibold">Votre hôte : {host}</h2>
+                  {listing.host_level === 'excellent' && listing.host_score != null && (
+                    <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-900">
+                      Hôte excellent · {listing.host_score}/100 d'après les avis, l'exactitude de l'annonce et les annulations
+                    </p>
+                  )}
                   <p className="text-sm text-primary-600">Identité et titre de propriété ou mandat vérifiés par notre équipe.</p>
                 </div>
               </div>

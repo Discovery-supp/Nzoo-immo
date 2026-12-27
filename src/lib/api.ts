@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import type {
+  HostScore,
   HostMoneyRow,
   HostOverview,
   AppSettings,
@@ -41,7 +42,13 @@ export async function searchListings(filters: SearchFilters): Promise<Listing[]>
   if (filters.backupPower) query = query.or('has_generator.eq.true,has_solar.eq.true');
   const { data, error } = await query.order('verified_at', { ascending: false, nullsFirst: false }).limit(60);
   if (error) throw error;
-  let rows = (data as Listing[]).map(sortPhotos);
+  let rows = await withHostScores((data as Listing[]).map(sortPhotos));
+  // Les hôtes les mieux notés passent devant. Un nouvel hôte (moins de 3 avis)
+  // compte pour 65, pour qu'il ait sa chance sans passer devant les bons hôtes.
+  rows = rows
+    .map((l, i) => ({ l, i, rank: l.host_score ?? 65 }))
+    .sort((a, b) => b.rank - a.rank || a.i - b.i)
+    .map((x) => x.l);
 
   // Écarte les logements déjà pris sur les dates demandées
   if (filters.checkIn && filters.checkOut && rows.length) {
@@ -66,7 +73,20 @@ function nightsSafe(f: SearchFilters): number {
 export async function getListing(id: string): Promise<Listing | null> {
   const { data, error } = await supabase.from('listings').select(LISTING_WITH_PHOTOS).eq('id', id).maybeSingle();
   if (error) throw error;
-  return data ? sortPhotos(data as Listing) : null;
+  return data ? (await withHostScores([sortPhotos(data as Listing)]))[0] : null;
+}
+
+/** Note de chaque hôte (sur 100), calculée par la base. */
+export async function hostScores(): Promise<Record<string, HostScore>> {
+  const { data, error } = await supabase.rpc('host_scores');
+  if (error) return {};
+  return Object.fromEntries(((data ?? []) as HostScore[]).map((h) => [h.host_id, { ...h, avg_rating: h.avg_rating == null ? null : Number(h.avg_rating) }]));
+}
+
+async function withHostScores(rows: Listing[]): Promise<Listing[]> {
+  if (!rows.length) return rows;
+  const scores = await hostScores();
+  return rows.map((l) => ({ ...l, host_level: scores[l.host_id]?.level ?? 'nouveau', host_score: scores[l.host_id]?.score ?? null }));
 }
 
 export async function hostFirstName(hostId: string): Promise<string> {

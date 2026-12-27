@@ -127,3 +127,11 @@ export function hasPayout(p: { payout_method: PayoutMethod | null; payout_number
   if (!p?.payout_method) return false;
   return p.payout_method === 'virement' ? !!p.payout_account_number : !!p.payout_number;
 }
+
+export const HOST_LEVELS: Record<import('./types').HostLevel, { label: string; tone: string; hint: string }> = {
+  excellent: { label: 'Hôte excellent', tone: 'bg-amber-100 text-amber-900', hint: 'Note de 85 ou plus : mis en avant dans la recherche.' },
+  bon: { label: 'Bon hôte', tone: 'bg-emerald-100 text-emerald-800', hint: 'Note de 70 à 84.' },
+  a_suivre: { label: 'À suivre', tone: 'bg-orange-100 text-orange-800', hint: 'Note de 50 à 69 : moins visible dans la recherche.' },
+  a_risque: { label: 'À risque', tone: 'bg-red-100 text-red-800', hint: 'Note sous 50 : en bas de la recherche.' },
+  nouveau: { label: 'Nouvel hôte', tone: 'bg-primary-50 text-primary-700', hint: 'Moins de 3 avis : pas encore noté.' },
+};

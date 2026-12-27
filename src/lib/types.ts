@@ -87,9 +87,24 @@ export interface ListingPhoto {
   position: number;
 }
 
+export type HostLevel = 'nouveau' | 'excellent' | 'bon' | 'a_suivre' | 'a_risque';
+
+export interface HostScore {
+  host_id: string;
+  review_count: number;
+  avg_rating: number | null;
+  reality_pct: number | null;
+  host_cancellations: number | null;
+  incidents: number | null;
+  score: number | null;
+  level: HostLevel;
+}
+
 export interface Listing {
   id: string;
   host_id: string;
+  host_level?: HostLevel;
+  host_score?: number | null;
   title: string;
   description: string;
   property_type: PropertyType;

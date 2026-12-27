@@ -5,11 +5,11 @@ import { Badge, Button, EmptyState, ErrorBox, PageTitle, Spinner, Textarea } fro
 import { ReviewItem } from '../../components/Reviews';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import { hostBookings, hostListings, hostReviews, replyReview } from '../../lib/api';
-import { BOOKING_STATUS, LISTING_STATUS, hasPayout } from '../../lib/constants';
+import { hostBookings, hostListings, hostReviews, hostScores, replyReview } from '../../lib/api';
+import { BOOKING_STATUS, HOST_LEVELS, LISTING_STATUS, hasPayout } from '../../lib/constants';
 import { formatDay, formatUsd } from '../../lib/format';
 import { errorMessage, photoUrl } from '../../lib/supabase';
-import type { Booking, Listing, Review } from '../../lib/types';
+import type { Booking, HostScore, Listing, Review } from '../../lib/types';
 
 function ReplyBox({ review, onDone }: { review: Review; onDone: () => void }) {
   const toast = useToast();
@@ -42,6 +42,7 @@ export default function HostDashboard() {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [error, setError] = useState('');
   const [tick, setTick] = useState(0);
+  const [myScore, setMyScore] = useState<HostScore | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -52,6 +53,7 @@ export default function HostDashboard() {
         const ids = ls.map((l) => l.id);
         setBookings(await hostBookings(ids));
         setReviews(await hostReviews(ids).catch(() => []));
+        setMyScore((await hostScores())[user.id] ?? null);
       } catch (e) {
         setError(errorMessage(e));
       }
@@ -79,6 +81,22 @@ export default function HostDashboard() {
       {profile?.banned_at && (
         <div className="mb-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
           Votre compte hôte est suspendu par l'équipe nzoo-immo : vos logements ne sont plus proposés aux voyageurs et ne peuvent plus être modifiés. Contactez le support pour en parler.
+        </div>
+      )}
+      {myScore && (
+        <div className="mb-4 rounded-2xl bg-surface p-4 shadow-soft">
+          <p className="text-sm">
+            <span className="font-medium">Votre note d'hôte : </span>
+            <Badge tone={HOST_LEVELS[myScore.level].tone}>{HOST_LEVELS[myScore.level].label}{myScore.score != null ? ` · ${myScore.score}/100` : ''}</Badge>
+          </p>
+          <p className="mt-2 text-xs text-primary-500">
+            {myScore.score == null
+              ? 'Vous serez noté après 3 avis de voyageurs. En attendant, vos logements sont affichés au milieu de la recherche.'
+              : `${HOST_LEVELS[myScore.level].hint} La note vient des avis (moitié de la note), de l'exactitude de l'annonce (un quart) et de vos annulations et incidents des 12 derniers mois (un quart).`}
+            {myScore.score != null && (myScore.host_cancellations || myScore.incidents)
+              ? ` Sur 12 mois : ${myScore.host_cancellations ?? 0} annulation(s) de votre part et ${myScore.incidents ?? 0} incident(s) couverts par la garantie.`
+              : ''}
+          </p>
         </div>
       )}
       {error && <ErrorBox>{error}</ErrorBox>}

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Home, Star } from 'lucide-react';
+import { Award, Home, Star } from 'lucide-react';
 import type { Listing, ReviewStats } from '../lib/types';
 import { PROPERTY_TYPES } from '../lib/constants';
 import { formatUsd, plural } from '../lib/format';
@@ -55,7 +55,14 @@ export default function ListingCard({
       </div>
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="line-clamp-2 text-[18px] leading-snug">{displayTitle}</h3>
+          <div className="min-w-0">
+            {listing.host_level === 'excellent' && (
+              <span className="mb-1 inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">
+                <Award className="h-3 w-3" /> Hôte excellent
+              </span>
+            )}
+            <h3 className="line-clamp-2 text-[18px] leading-snug">{displayTitle}</h3>
+          </div>
           {stats && stats.review_count > 0 && (
             <span className="mt-1 inline-flex shrink-0 items-center gap-1 text-sm">
               <Star className="h-3.5 w-3.5 fill-gold-light text-gold-light" /> {stats.avg_rating.toFixed(1)}

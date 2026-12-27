@@ -2,10 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Ban, BellRing, ChevronDown, ChevronUp, RotateCcw, Users } from 'lucide-react';
 import { Badge, Button, EmptyState, ErrorBox, Input, Spinner, Textarea } from '../../components/ui';
 import { useToast } from '../../context/ToastContext';
-import { adminBanHost, adminHostMoney, adminHostOverview, adminRemindHost, adminUnbanHost } from '../../lib/api';
+import { adminBanHost, adminHostMoney, adminHostOverview, adminRemindHost, adminUnbanHost, hostScores } from '../../lib/api';
+import { HOST_LEVELS } from '../../lib/constants';
 import { daysAgo, formatDateTime, formatDay, formatUsd } from '../../lib/format';
 import { errorMessage } from '../../lib/supabase';
-import type { HostMoneyRow, HostOverview } from '../../lib/types';
+import type { HostMoneyRow, HostOverview, HostScore } from '../../lib/types';
 
 /** Nombre de jours sans activité au-delà duquel un hôte est dit inactif. */
 const INACTIVE_DAYS = 30;
@@ -90,8 +91,10 @@ export default function HostsTab() {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
 
+  const [scores, setScores] = useState<Record<string, HostScore>>({});
   const load = useCallback(() => {
     adminHostOverview().then(setRows).catch((e) => setError(errorMessage(e)));
+    hostScores().then(setScores);
   }, []);
   useEffect(load, [load]);
 
@@ -244,6 +247,23 @@ export default function HostsTab() {
                   )}
                 </div>
               </div>
+
+              {(() => {
+                const s = scores[h.id];
+                if (!s) return null;
+                const lvl = HOST_LEVELS[s.level];
+                return (
+                  <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                    <Badge tone={lvl.tone}>{lvl.label}{s.score != null ? ` · ${s.score}/100` : ''}</Badge>
+                    <span className="text-primary-500">
+                      {s.review_count} avis{s.avg_rating != null ? `, ${s.avg_rating.toFixed(1)}/5` : ''}
+                      {s.reality_pct != null ? `, conforme à l'annonce à ${s.reality_pct} %` : ''}
+                      {`, ${s.host_cancellations ?? 0} annulation${(s.host_cancellations ?? 0) > 1 ? 's' : ''} par l'hôte`}
+                      {`, ${s.incidents ?? 0} incident${(s.incidents ?? 0) > 1 ? 's' : ''} garantie (12 mois)`}
+                    </span>
+                  </div>
+                );
+              })()}
 
               {h.banned_at && (
                 <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800">
