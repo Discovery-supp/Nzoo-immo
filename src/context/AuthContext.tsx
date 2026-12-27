@@ -9,37 +9,57 @@ interface AuthState {
   user: User | null;
   profile: Profile | null;
   loading: boolean;
+  profileFailed: boolean;
   refreshProfile: () => Promise<void>;
   signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
 
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error('Délai dépassé')), ms);
+    p.then((v) => { clearTimeout(t); resolve(v); }, (e) => { clearTimeout(t); reject(e); });
+  });
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [profileFailed, setProfileFailed] = useState(false);
 
   const loadProfile = useCallback(async (userId: string | undefined) => {
+    setProfileFailed(false);
     if (!userId) {
       setProfile(null);
       return;
     }
-    try {
-      setProfile(await getProfile(userId));
-    } catch {
-      setProfile(null);
+    // Deux essais, chacun limité à 8 secondes, pour ne jamais rester bloqué
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        setProfile(await withTimeout(getProfile(userId), 8000));
+        return;
+      } catch {
+        /* nouvel essai */
+      }
     }
+    setProfile(null);
+    setProfileFailed(true);
   }, []);
 
   useEffect(() => {
     let active = true;
-    supabase.auth.getSession().then(async ({ data }) => {
-      if (!active) return;
-      setSession(data.session);
-      await loadProfile(data.session?.user.id);
-      if (active) setLoading(false);
-    });
+    withTimeout(supabase.auth.getSession(), 8000)
+      .then(async ({ data }) => {
+        if (!active) return;
+        setSession(data.session);
+        await loadProfile(data.session?.user.id);
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (active) setLoading(false);
+      });
     const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
       setSession(next);
       // Laisse Supabase finir son traitement avant de relire le profil
@@ -57,13 +77,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user: session?.user ?? null,
       profile,
       loading,
+      profileFailed,
       refreshProfile: () => loadProfile(session?.user.id),
       signOut: async () => {
         await supabase.auth.signOut();
         setProfile(null);
       },
     }),
-    [session, profile, loading, loadProfile],
+    [session, profile, loading, profileFailed, loadProfile],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

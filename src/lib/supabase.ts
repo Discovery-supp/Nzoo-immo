@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, processLock } from '@supabase/supabase-js';
 import { DEMO_PHOTO_IDS, pexelsUrl } from './demoPhotos';
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -15,6 +15,9 @@ export const supabase = createClient(url || 'https://non-configure.invalid', ano
     autoRefreshToken: true,
     detectSessionInUrl: true,
     flowType: 'pkce',
+    // Verrou propre à l'onglet : avec le verrou du navigateur, deux onglets ouverts
+    // pouvaient se bloquer l'un l'autre et laisser une page sur « Chargement… »
+    lock: processLock,
   },
 });
 
