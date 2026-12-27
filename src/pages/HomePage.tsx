@@ -75,16 +75,20 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="relative isolate flex min-h-[600px] items-center overflow-hidden bg-primary-800 sm:min-h-[640px]">
+      <section
+        className="relative flex min-h-[600px] items-center overflow-hidden sm:min-h-[640px]"
+        style={{ backgroundColor: '#182C78', backgroundImage: `url(${heroSrc})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
+      >
+        {/* Photo en balise img (et aussi en fond de la section, au cas où l'une des deux ne s'afficherait pas) */}
         <img
           src={heroSrc}
           alt=""
-          fetchPriority="high"
           onError={() => heroSrc !== HERO_FALLBACK && setHeroSrc(HERO_FALLBACK)}
-          className="absolute inset-0 -z-10 h-full w-full object-cover"
+          className="absolute inset-0 h-full w-full object-cover"
+          style={{ zIndex: 0 }}
         />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/55 via-black/35 to-black/55" />
-        <div className="mx-auto w-full max-w-5xl px-4 py-16 text-center text-white sm:py-24">
+        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-black/55" style={{ zIndex: 1 }} />
+        <div className="relative mx-auto w-full max-w-5xl px-4 py-16 text-center text-white sm:py-24" style={{ zIndex: 2 }}>
           <h1 className="text-[34px] font-bold leading-[1.15] text-white sm:text-[54px]">Logements meublés à Kinshasa</h1>
           <p className="mx-auto mt-4 max-w-xl text-[16px] font-medium text-white/90 sm:text-[18px]">
             Appartements, studios et villas à la nuit, visités par notre équipe avant d'être mis en ligne.
