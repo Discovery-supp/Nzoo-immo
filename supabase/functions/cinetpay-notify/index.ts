@@ -53,6 +53,23 @@ Deno.serve(async (req) => {
         .in('status', ['en_attente_paiement', 'annulee']);
       if (error) {
         console.error('Paiement reçu mais réservation impossible à confirmer', payment.booking_id, error.message);
+        // L'argent est arrivé mais les dates ont été reprises : on le note pour que l'équipe rembourse
+        const { data: b } = await db.from('bookings').select('total_usd').eq('id', payment.booking_id).single();
+        await db.from('bookings')
+          .update({
+            refund_usd: b?.total_usd ?? 0,
+            refund_status: 'a_rembourser',
+            payout_status: 'annule',
+            cancel_reason: 'Paiement reçu après la fin du délai : les dates avaient été reprises.',
+          })
+          .eq('id', payment.booking_id);
+        await db.from('incidents').insert({
+          booking_id: payment.booking_id,
+          reporter_id: null,
+          kind: 'autre',
+          description: `Paiement ${transactionId} reçu après la fin du délai, dates déjà reprises : rembourser le voyageur ou lui proposer d'autres dates.`,
+          within_guarantee: true,
+        });
         return json({ status: 'a_rembourser' });
       }
       return json({ status: 'confirmee' });

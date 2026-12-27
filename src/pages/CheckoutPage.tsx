@@ -479,8 +479,10 @@ export default function CheckoutPage() {
               <li className="flex gap-2"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-gold" /> L'adresse exacte et le numéro de l'hôte s'affichent dès que le paiement est reçu.</li>
             </ul>
             <p className="mt-4 text-xs text-primary-500">
-              Les dates sont gardées {settings.payment_hold_minutes} minutes le temps de payer. En confirmant, vous acceptez les règles du logement et{' '}
-              <Link to="/garanties" className="underline">nos garanties</Link>.
+              Les dates sont gardées {settings.payment_hold_minutes} minutes le temps de payer. En confirmant, vous acceptez les règles du logement, nos{' '}
+              <Link to="/conditions" className="underline" target="_blank">conditions</Link> et{' '}
+              <Link to="/garanties" className="underline" target="_blank">nos garanties</Link>. Vos données sont traitées selon notre{' '}
+              <Link to="/confidentialite" className="underline" target="_blank">politique de confidentialité</Link>.
             </p>
             {open === 'verifier' && error && <div className="mt-4"><ErrorBox>{error}</ErrorBox></div>}
             <Button variant="accent" className="mt-5 w-full py-3 text-base" loading={busy} disabled={!q || !!stayProblem || !user} onClick={confirmAndPay}>

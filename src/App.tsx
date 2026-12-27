@@ -22,6 +22,9 @@ const AdminPage = lazy(() => import('./pages/admin/AdminPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const ReceiptPage = lazy(() => import('./pages/ReceiptPage'));
 const GuaranteesPage = lazy(() => import('./pages/GuaranteesPage'));
+const TermsPage = lazy(() => import('./pages/LegalPages').then((m) => ({ default: m.TermsPage })));
+const PrivacyPage = lazy(() => import('./pages/LegalPages').then((m) => ({ default: m.PrivacyPage })));
+const LegalNoticePage = lazy(() => import('./pages/LegalPages').then((m) => ({ default: m.LegalNoticePage })));
 const LoginPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.LoginPage })));
 const SignupPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.SignupPage })));
 const ForgotPasswordPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.ForgotPasswordPage })));
@@ -45,6 +48,9 @@ export default function App() {
                   <Route path="/logements/:id" element={<ListingPage />} />
                   <Route path="/logements/:id/reserver" element={<CheckoutPage />} />
                   <Route path="/garanties" element={<GuaranteesPage />} />
+                  <Route path="/conditions" element={<TermsPage />} />
+                  <Route path="/confidentialite" element={<PrivacyPage />} />
+                  <Route path="/mentions-legales" element={<LegalNoticePage />} />
                   <Route path="/connexion" element={<LoginPage />} />
                   <Route path="/inscription" element={<SignupPage />} />
                   <Route path="/mot-de-passe-oublie" element={<ForgotPasswordPage />} />

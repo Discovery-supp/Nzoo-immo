@@ -134,7 +134,10 @@ export default function Layout({ children }: { children: ReactNode }) {
           </div>
         </div>
         <p className="border-t border-white/20 py-5 text-center text-xs text-white/70">
-          © {new Date().getFullYear()} nzoo-immo · Kinshasa · Photos des annonces de démonstration :{' '}
+          © {new Date().getFullYear()} nzoo-immo · Kinshasa ·{' '}
+          <Link to="/conditions" className="underline">Conditions</Link> ·{' '}
+          <Link to="/confidentialite" className="underline">Confidentialité</Link> ·{' '}
+          <Link to="/mentions-legales" className="underline">Mentions légales</Link> · Photos de démonstration :{' '}
           <a href="https://www.pexels.com" target="_blank" rel="noreferrer" className="underline">Pexels</a>
         </p>
       </footer>

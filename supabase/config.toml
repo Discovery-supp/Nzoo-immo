@@ -22,4 +22,9 @@ verify_jwt = true
 verify_jwt = false
 
 [functions.calendar-sync]
-verify_jwt = true
+# Fait sa propre vérification : session de l'hôte, ou secret interne pour l'appel planifié
+verify_jwt = false
+
+[functions.booking-notify]
+# Appelée seulement par la base, avec le secret interne
+verify_jwt = false
