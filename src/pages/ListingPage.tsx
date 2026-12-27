@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { BedDouble, Bath, Users, DoorOpen, MapPin, Home, ChevronLeft, ChevronRight, Check, ShieldCheck, LogOut, Plane, HeartHandshake, Building2 } from 'lucide-react';
+import {
+  BedDouble, Bath, Users, DoorOpen, MapPin, Home, ChevronLeft, ChevronRight, Check, ShieldCheck, LogOut, Plane, HeartHandshake, Building2,
+  Snowflake, Fan, ChefHat, Refrigerator, Tv, ShowerHead, Car, Shirt, Laptop, Waves, Sun, Sparkles, Bug, Star, Zap, BadgeCheck, CalendarCheck,
+  MessageCircle, Camera, X, ScrollText,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import ListingCard from '../components/ListingCard';
 import RealityCard from '../components/RealityCard';
 import { Money } from '../components/Money';
 import { ReviewsSection } from '../components/Reviews';
@@ -8,64 +14,131 @@ import { useSettings } from '../context/SettingsContext';
 import { Button, ErrorBox, Field, Input, Spinner, Textarea } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { createBooking, getListing, hostFirstName, listingReviews, quote, reviewStats, unavailableDays } from '../lib/api';
+import { createBooking, getListing, hostFirstName, listingReviews, quote, reviewStats, searchListings, unavailableDays } from '../lib/api';
 import { AMENITIES, CANCELLATION_POLICIES, DEPARTURE_CHECKLIST, PROPERTY_TYPES } from '../lib/constants';
-import { formatUsd, nightsBetween, plural, todayIso } from '../lib/format';
+import { daysAgo, formatUsd, nightsBetween, plural, todayIso } from '../lib/format';
 import { errorMessage, photoUrl } from '../lib/supabase';
 import type { Listing, Quote, Review, ReviewStats } from '../lib/types';
 
-function Gallery({ listing }: { listing: Listing }) {
+const AMENITY_ICONS: Record<string, LucideIcon> = {
+  climatisation: Snowflake,
+  ventilateur: Fan,
+  cuisine: ChefHat,
+  refrigerateur: Refrigerator,
+  television: Tv,
+  eau_chaude: ShowerHead,
+  parking: Car,
+  lave_linge: Shirt,
+  espace_travail: Laptop,
+  piscine: Waves,
+  balcon: Sun,
+  menage: Sparkles,
+  draps: BedDouble,
+  moustiquaire: Bug,
+};
+
+/** Visionneuse plein écran des photos */
+function Lightbox({ listing, start, onClose }: { listing: Listing; start: number; onClose: () => void }) {
   const photos = listing.listing_photos ?? [];
-  const [i, setI] = useState(0);
-  if (!photos.length) {
-    return (
-      <div className="flex aspect-[16/9] items-center justify-center rounded-3xl bg-primary-50 text-primary-300">
-        <Home className="h-12 w-12" />
-      </div>
-    );
-  }
-  const others = photos.map((p, idx) => ({ p, idx })).filter((o) => o.idx !== i).slice(0, 3);
+  const [i, setI] = useState(start);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight') setI((x) => (x + 1) % photos.length);
+      if (e.key === 'ArrowLeft') setI((x) => (x - 1 + photos.length) % photos.length);
+    };
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [onClose, photos.length]);
   return (
-    <div className="grid gap-2 lg:h-[440px] lg:grid-cols-4 lg:grid-rows-3">
-      <div className="relative overflow-hidden rounded-md bg-black lg:col-span-3 lg:row-span-3">
-        <img src={photoUrl(photos[i].storage_path)} alt={`${listing.title}, photo ${i + 1}`} className="aspect-[16/10] w-full object-cover lg:aspect-auto lg:h-full" />
+    <div className="fixed inset-0 z-50 flex flex-col bg-black/95" role="dialog" aria-modal="true" aria-label="Photos du logement">
+      <div className="flex items-center justify-between px-4 py-3 text-white">
+        <span className="text-sm">{i + 1} / {photos.length}</span>
+        <button onClick={onClose} className="rounded-full p-2 hover:bg-white/10" aria-label="Fermer les photos">
+          <X className="h-6 w-6" />
+        </button>
+      </div>
+      <div className="relative flex flex-1 items-center justify-center px-4 pb-6">
+        <img src={photoUrl(photos[i].storage_path)} alt={`Photo ${i + 1}`} className="max-h-full max-w-full rounded-md object-contain" />
         {photos.length > 1 && (
           <>
-            <button
-              onClick={() => setI((i - 1 + photos.length) % photos.length)}
-              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 text-nzoo-dark hover:bg-white"
-              aria-label="Photo précédente"
-            >
+            <button onClick={() => setI((i - 1 + photos.length) % photos.length)} className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-3 text-nzoo-dark" aria-label="Photo précédente">
               <ChevronLeft className="h-5 w-5" />
             </button>
-            <button
-              onClick={() => setI((i + 1) % photos.length)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 text-nzoo-dark hover:bg-white"
-              aria-label="Photo suivante"
-            >
+            <button onClick={() => setI((i + 1) % photos.length)} className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-3 text-nzoo-dark" aria-label="Photo suivante">
               <ChevronRight className="h-5 w-5" />
             </button>
-            <span className="absolute bottom-3 right-3 rounded bg-black/60 px-2 py-0.5 text-xs text-white">
-              {i + 1} / {photos.length}
-            </span>
           </>
         )}
       </div>
-      {others.map(({ p, idx }) => (
-        <button
-          key={p.storage_path}
-          onClick={() => setI(idx)}
-          className="hidden overflow-hidden rounded-md bg-primary-50 lg:block"
-          aria-label={`Voir la photo ${idx + 1}`}
-        >
-          <img src={photoUrl(p.storage_path)} alt="" loading="lazy" className="h-full w-full object-cover transition hover:opacity-80" />
-        </button>
-      ))}
     </div>
   );
 }
 
-function BookingBox({ listing }: { listing: Listing }) {
+function Gallery({ listing }: { listing: Listing }) {
+  const photos = listing.listing_photos ?? [];
+  const [i, setI] = useState(0);
+  const [open, setOpen] = useState<number | null>(null);
+  if (!photos.length) {
+    return (
+      <div className="flex aspect-[16/9] items-center justify-center rounded-xl bg-primary-50 text-primary-300">
+        <Home className="h-12 w-12" />
+      </div>
+    );
+  }
+  const side = photos.slice(1, 5);
+  return (
+    <>
+      {/* Mobile : une photo à la fois */}
+      <div className="relative overflow-hidden rounded-xl bg-primary-100 sm:hidden">
+        <button onClick={() => setOpen(i)} className="block w-full" aria-label="Agrandir la photo">
+          <img src={photoUrl(photos[i].storage_path)} alt={`${listing.title}, photo ${i + 1}`} className="aspect-[4/3] w-full object-cover" />
+        </button>
+        {photos.length > 1 && (
+          <>
+            <button onClick={() => setI((i - 1 + photos.length) % photos.length)} className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 text-nzoo-dark" aria-label="Photo précédente">
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            <button onClick={() => setI((i + 1) % photos.length)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 text-nzoo-dark" aria-label="Photo suivante">
+              <ChevronRight className="h-5 w-5" />
+            </button>
+            <span className="absolute bottom-3 right-3 rounded bg-black/60 px-2 py-0.5 text-xs text-white">{i + 1} / {photos.length}</span>
+          </>
+        )}
+      </div>
+
+      {/* Ordinateur : grande photo et vignettes */}
+      <div className={`relative hidden h-[460px] gap-2 sm:grid ${side.length >= 4 ? 'grid-cols-4 grid-rows-2' : side.length ? 'grid-cols-3 grid-rows-2' : 'grid-cols-1'}`}>
+        <button onClick={() => setOpen(0)} className="col-span-2 row-span-2 overflow-hidden rounded-l-xl bg-primary-100" aria-label="Voir la photo 1">
+          <img src={photoUrl(photos[0].storage_path)} alt={`${listing.title}, photo 1`} className="h-full w-full object-cover transition duration-300 hover:scale-[1.02]" />
+        </button>
+        {side.map((p, k) => (
+          <button
+            key={p.storage_path}
+            onClick={() => setOpen(k + 1)}
+            className={`overflow-hidden bg-primary-100 ${side.length >= 4 ? (k === 1 ? 'rounded-tr-xl' : k === 3 ? 'rounded-br-xl' : '') : side.length < 3 ? 'row-span-2 last:rounded-r-xl' : (k === 0 ? 'rounded-tr-xl' : k === 1 ? 'rounded-br-xl' : '')}`}
+            aria-label={`Voir la photo ${k + 2}`}
+          >
+            <img src={photoUrl(p.storage_path)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-300 hover:scale-[1.03]" />
+          </button>
+        ))}
+        <button
+          onClick={() => setOpen(0)}
+          className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-md border border-nzoo-dark/10 bg-white px-4 py-2 text-sm font-medium shadow-soft hover:bg-primary-50"
+        >
+          <Camera className="h-4 w-4" /> Voir les {photos.length} photos
+        </button>
+      </div>
+      {open !== null && <Lightbox listing={listing} start={open} onClose={() => setOpen(null)} />}
+    </>
+  );
+}
+
+function BookingBox({ listing, stats }: { listing: Listing; stats?: ReviewStats }) {
   const [params] = useSearchParams();
   const { user } = useAuth();
   const toast = useToast();
@@ -137,11 +210,19 @@ function BookingBox({ listing }: { listing: Listing }) {
     nights > 0 && !tooShort && clash.length === 0 && !!q && (!forSomeone || (onBehalfName.trim() !== '' && onBehalfPhone.trim() !== ''));
 
   return (
-    <div className="rounded-md border border-nzoo-gray-darker bg-surface p-5">
-      <p className="mb-1">
-        <span className="text-2xl font-bold">{formatUsd(listing.price_per_night_usd)}</span>
-        <span className="text-primary-500"> / nuit</span>
-      </p>
+    <div id="reserver" className="scroll-mt-28 rounded-xl border border-nzoo-gray bg-surface p-6 shadow-medium">
+      <div className="mb-1 flex items-baseline justify-between gap-3">
+        <p>
+          <span className="font-heading text-[28px] font-bold">{formatUsd(listing.price_per_night_usd)}</span>
+          <span className="text-primary-500"> / nuit</span>
+        </p>
+        {stats && stats.review_count > 0 && (
+          <span className="inline-flex items-center gap-1 text-sm">
+            <Star className="h-4 w-4 fill-gold text-gold" /> {stats.avg_rating.toFixed(1).replace('.', ',')}
+            <span className="text-primary-500">({stats.review_count})</span>
+          </span>
+        )}
+      </div>
       <p className="mb-4 text-xs text-primary-500">
         {Number(listing.cleaning_fee_usd) > 0 ? `Ménage ${formatUsd(listing.cleaning_fee_usd)} par séjour, inclus dans le total. ` : 'Ménage inclus. '}
         Aucun frais ajouté au paiement.
@@ -221,7 +302,7 @@ function BookingBox({ listing }: { listing: Listing }) {
 
       {error && <div className="mt-3"><ErrorBox>{error}</ErrorBox></div>}
 
-      <Button variant="accent" className="mt-4 w-full py-3" disabled={!canBook} loading={submitting} onClick={book}>
+      <Button variant="accent" className="mt-5 w-full py-3 text-base" disabled={!canBook} loading={submitting} onClick={book}>
         {user ? 'Réserver et payer' : 'Se connecter pour réserver'}
       </Button>
       <p className="mt-2 text-center text-xs text-primary-500">
@@ -238,9 +319,11 @@ export default function ListingPage() {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [stats, setStats] = useState<ReviewStats | undefined>(undefined);
   const [error, setError] = useState('');
+  const [similar, setSimilar] = useState<Listing[]>([]);
   const { settings } = useSettings();
 
   useEffect(() => {
+    window.scrollTo(0, 0);
     getListing(id)
       .then((l) => {
         setListing(l);
@@ -248,6 +331,13 @@ export default function ListingPage() {
           hostFirstName(l.host_id).then(setHost).catch(() => undefined);
           listingReviews(l.id).then(setReviews).catch(() => setReviews([]));
           reviewStats([l.id]).then((s) => setStats(s[l.id])).catch(() => undefined);
+          searchListings({})
+            .then((rows) => {
+              const others = rows.filter((r) => r.id !== l.id);
+              const same = others.filter((r) => r.commune === l.commune);
+              setSimilar([...same, ...others.filter((r) => r.commune !== l.commune)].slice(0, 3));
+            })
+            .catch(() => setSimilar([]));
         }
       })
       .catch((e) => setError(errorMessage(e)));
@@ -265,97 +355,207 @@ export default function ListingPage() {
     );
   }
 
+  const isDemo = listing.title.startsWith('(Démo)');
+  const displayTitle = isDemo ? listing.title.replace(/^\(Démo\)\s*/, '') : listing.title;
+  const reliablePower = listing.snel_hours_per_day === 24 || listing.has_generator || listing.has_solar;
+  const policy = CANCELLATION_POLICIES[listing.cancellation_policy];
+  const highlights = [
+    reliablePower && {
+      icon: Zap,
+      title: 'Courant assuré',
+      text: [listing.has_generator && 'groupe électrogène', listing.has_solar && 'panneaux solaires', listing.snel_hours_per_day === 24 && 'SNEL 24 h/24']
+        .filter(Boolean)
+        .join(', ')
+        .replace(/^./, (c) => c.toUpperCase()) + ' pendant les coupures.',
+    },
+    listing.verified_at && {
+      icon: BadgeCheck,
+      title: 'Vérifié sur place',
+      text: `Notre équipe a visité ce logement ${daysAgo(listing.verified_at)}.`,
+    },
+    {
+      icon: CalendarCheck,
+      title: `Annulation ${policy.label.toLowerCase()}`,
+      text: policy.rule,
+    },
+  ].filter(Boolean) as { icon: LucideIcon; title: string; text: string }[];
+
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-            <h1 className="font-heading text-[24px] font-semibold leading-tight sm:text-[30px]">{listing.title}</h1>
-      <p className="mt-2 flex items-center gap-1.5 text-sm text-primary-600">
-        <MapPin className="h-4 w-4" /> {listing.commune}
-        {listing.quartier ? `, ${listing.quartier}` : ''}
-        {listing.landmark ? ` · près de ${listing.landmark}` : ''}
-      </p>
-
-      {listing.title.startsWith('(Démo)') && (
-        <p className="mt-3 rounded-xl bg-primary-50 px-4 py-2 text-sm text-primary-700">
-          Annonce fictive de démonstration, pour essayer le site. Photos d'illustration Pexels, qui ne montrent pas un vrai logement.
-        </p>
-      )}
-      {listing.status !== 'publie' && (
-        <p className="mt-3 rounded-xl bg-amber-50 px-4 py-2 text-sm text-amber-800">
-          Aperçu : ce logement n'est pas encore visible par les voyageurs.
-        </p>
-      )}
-
-      <div className="mt-5"><Gallery listing={listing} /></div>
-
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_380px]">
-        <div className="space-y-8">
-          <div className="flex flex-wrap gap-5 border-b border-nzoo-gray/60 pb-6 text-sm">
-            <span className="inline-flex items-center gap-2"><Home className="h-4 w-4" /> {PROPERTY_TYPES[listing.property_type]}{host ? ` chez ${host}` : ''}</span>
-            <span className="inline-flex items-center gap-2"><Users className="h-4 w-4" /> {plural(listing.max_guests, 'voyageur', 'voyageurs')}</span>
-            <span className="inline-flex items-center gap-2"><DoorOpen className="h-4 w-4" /> {plural(listing.bedrooms, 'chambre', 'chambres')}</span>
-            <span className="inline-flex items-center gap-2"><BedDouble className="h-4 w-4" /> {plural(listing.beds, 'lit', 'lits')}</span>
-            <span className="inline-flex items-center gap-2"><Bath className="h-4 w-4" /> {plural(listing.bathrooms, 'salle d\'eau', 'salles d\'eau')}</span>
+    <div className="pb-24 lg:pb-0">
+      <div className="mx-auto max-w-6xl px-4 pt-6 sm:pt-8">
+        <nav className="mb-3 text-sm text-primary-500" aria-label="Fil d'Ariane">
+          <Link to="/logements" className="hover:text-nzoo-dark hover:underline">Logements</Link>
+          <span className="mx-2">›</span>
+          <Link to={`/logements?commune=${encodeURIComponent(listing.commune)}`} className="hover:text-nzoo-dark hover:underline">{listing.commune}</Link>
+        </nav>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="font-heading text-[26px] font-semibold leading-tight sm:text-[32px]">{displayTitle}</h1>
+            <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-primary-600">
+              {stats && stats.review_count > 0 && (
+                <a href="#avis" className="inline-flex items-center gap-1 font-medium text-nzoo-dark hover:underline">
+                  <Star className="h-4 w-4 fill-gold text-gold" /> {stats.avg_rating.toFixed(1).replace('.', ',')} · {plural(stats.review_count, 'avis', 'avis')}
+                </a>
+              )}
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="h-4 w-4" /> {listing.commune}
+                {listing.quartier ? `, ${listing.quartier}` : ''}
+                {listing.landmark ? ` · près de ${listing.landmark}` : ''}
+              </span>
+            </p>
           </div>
+          {isDemo && <span className="rounded bg-primary-100 px-2.5 py-1 text-xs font-medium text-primary-700">Démo</span>}
+        </div>
 
-          <RealityCard listing={listing} />
+        {listing.status !== 'publie' && (
+          <p className="mt-3 rounded-md bg-amber-50 px-4 py-2 text-sm text-amber-800">
+            Aperçu : ce logement n'est pas encore visible par les voyageurs.
+          </p>
+        )}
 
-          {listing.description && (
-            <section>
-              <h2 className="mb-2 font-heading text-lg font-bold">Le logement</h2>
-              <p className="whitespace-pre-line text-primary-700">{listing.description}</p>
-            </section>
-          )}
+        <div className="mt-5"><Gallery listing={listing} /></div>
+        {isDemo && (
+          <p className="mt-2 text-xs text-primary-500">
+            Annonce fictive de démonstration, pour essayer le site. Photos d'illustration Pexels, qui ne montrent pas un vrai logement.
+          </p>
+        )}
 
-          {listing.amenities.length > 0 && (
-            <section>
-              <h2 className="mb-3 font-heading text-lg font-bold">Équipements</h2>
-              <ul className="grid gap-2 sm:grid-cols-2">
-                {listing.amenities.map((a) => (
-                  <li key={a} className="flex items-center gap-2 text-sm"><Check className="h-4 w-4 text-emerald-600" /> {AMENITIES[a] ?? a}</li>
+        <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_380px]">
+          <div className="min-w-0">
+            <section className="border-b border-nzoo-gray pb-6">
+              <h2 className="text-xl font-semibold">
+                {PROPERTY_TYPES[listing.property_type]}{host ? ` chez ${host}` : ''}
+              </h2>
+              <ul className="mt-3 flex flex-wrap gap-2 text-sm">
+                {[
+                  { icon: Users, label: plural(listing.max_guests, 'voyageur', 'voyageurs') },
+                  { icon: DoorOpen, label: listing.bedrooms === 0 ? 'Studio' : plural(listing.bedrooms, 'chambre', 'chambres') },
+                  { icon: BedDouble, label: plural(listing.beds, 'lit', 'lits') },
+                  { icon: Bath, label: plural(listing.bathrooms, "salle d'eau", "salles d'eau") },
+                ].map(({ icon: Icon, label }) => (
+                  <li key={label} className="inline-flex items-center gap-2 rounded-full border border-nzoo-gray px-3 py-1.5">
+                    <Icon className="h-4 w-4 text-gold" /> {label}
+                  </li>
                 ))}
               </ul>
             </section>
-          )}
 
-          {listing.house_rules && (
-            <section>
-              <h2 className="mb-2 font-heading text-lg font-bold">Règles de la maison</h2>
-              <p className="whitespace-pre-line text-sm text-primary-700">{listing.house_rules}</p>
+            <section className="space-y-5 border-b border-nzoo-gray py-6">
+              {highlights.map(({ icon: Icon, title, text }) => (
+                <div key={title} className="flex gap-4">
+                  <Icon className="mt-0.5 h-6 w-6 shrink-0 text-gold" />
+                  <div>
+                    <p className="font-heading font-semibold">{title}</p>
+                    <p className="text-sm text-primary-600">{text}</p>
+                  </div>
+                </div>
+              ))}
             </section>
-          )}
 
-          <section className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl bg-surface p-5 shadow-soft">
-              <h2 className="mb-2 font-heading font-bold">Annulation : {CANCELLATION_POLICIES[listing.cancellation_policy].label}</h2>
-              <p className="text-sm text-primary-700">{CANCELLATION_POLICIES[listing.cancellation_policy].rule}</p>
-              <p className="mt-2 text-xs text-primary-500">Si l'hôte annule, vous êtes remboursé en entier et notre équipe vous trouve un logement équivalent.</p>
+            {listing.description && (
+              <section className="border-b border-nzoo-gray py-6">
+                <h2 className="mb-3 text-xl font-semibold">Le logement</h2>
+                <p className="whitespace-pre-line leading-relaxed text-primary-700">{listing.description}</p>
+              </section>
+            )}
+
+            <section className="border-b border-nzoo-gray py-6">
+              <RealityCard listing={listing} />
+            </section>
+
+            {listing.amenities.length > 0 && (
+              <section className="border-b border-nzoo-gray py-6">
+                <h2 className="mb-4 text-xl font-semibold">Ce que propose le logement</h2>
+                <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                  {listing.amenities.map((a) => {
+                    const Icon = AMENITY_ICONS[a] ?? Check;
+                    return (
+                      <li key={a} className="flex items-center gap-3">
+                        <Icon className="h-5 w-5 shrink-0 text-primary-600" /> {AMENITIES[a] ?? a}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+
+            <section className="border-b border-nzoo-gray py-6">
+              <h2 className="mb-4 text-xl font-semibold">Bon à savoir</h2>
+              <div className="grid gap-6 sm:grid-cols-3">
+                <div>
+                  <p className="mb-2 flex items-center gap-2 font-heading font-semibold"><ScrollText className="h-4 w-4 text-gold" /> Règles</p>
+                  <p className="whitespace-pre-line text-sm text-primary-700">{listing.house_rules || 'Pas de règle particulière.'}</p>
+                </div>
+                <div>
+                  <p className="mb-2 flex items-center gap-2 font-heading font-semibold"><CalendarCheck className="h-4 w-4 text-gold" /> Annulation {policy.label.toLowerCase()}</p>
+                  <p className="text-sm text-primary-700">{policy.rule}</p>
+                  <p className="mt-2 text-xs text-primary-500">Si l'hôte annule, vous êtes remboursé en entier et relogé.</p>
+                </div>
+                <div>
+                  <p className="mb-2 flex items-center gap-2 font-heading font-semibold"><LogOut className="h-4 w-4 text-gold" /> Au départ, c'est tout</p>
+                  <ul className="space-y-1 text-sm text-primary-700">
+                    {DEPARTURE_CHECKLIST.map((item) => <li key={item} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-gold" /> {item}</li>)}
+                  </ul>
+                </div>
+              </div>
+            </section>
+
+            <section className="border-b border-nzoo-gray py-6">
+              <div className="flex items-center gap-4">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gold font-heading text-xl font-semibold text-white">
+                  {(host || 'H').charAt(0).toUpperCase()}
+                </div>
+                <div>
+                  <h2 className="text-xl font-semibold">Votre hôte : {host || 'Hôte'}</h2>
+                  <p className="text-sm text-primary-600">Identité et titre de propriété ou mandat vérifiés par notre équipe.</p>
+                </div>
+              </div>
+              <p className="mt-4 flex items-start gap-2 text-sm text-primary-700">
+                <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+                Vous échangez avec l'hôte dans votre réservation. Notre équipe à Kinshasa répond aussi sur WhatsApp en {settings.support_reply_minutes} minutes environ, {settings.support_hours}.
+              </p>
+            </section>
+
+            <section className="my-6 rounded-xl bg-primary-50 p-5 text-sm text-primary-700">
+              <p className="flex items-center gap-2 font-heading font-semibold text-nzoo-dark"><ShieldCheck className="h-5 w-5 text-gold" /> Vous êtes couvert</p>
+              <p className="mt-1">
+                Logement différent de l'annonce ou impossible d'entrer ? Signalez-le dans les {settings.issue_window_hours} heures après votre arrivée :
+                nous vous relogeons ou vous remboursons. <Link to="/garanties" className="font-semibold text-gold underline">Nos garanties</Link>
+              </p>
+              <p className="mt-2">L'adresse exacte, le numéro de l'hôte et les consignes d'arrivée s'affichent dans votre réservation dès que le paiement est confirmé.</p>
+            </section>
+
+            <div id="avis" className="scroll-mt-28 py-2">
+              <ReviewsSection reviews={reviews} stats={stats} />
             </div>
-            <div className="rounded-2xl bg-surface p-5 shadow-soft">
-              <h2 className="mb-2 flex items-center gap-2 font-heading font-bold"><LogOut className="h-4 w-4" /> Au départ, c'est tout</h2>
-              <ul className="space-y-1 text-sm text-primary-700">
-                {DEPARTURE_CHECKLIST.map((item) => <li key={item} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> {item}</li>)}
-              </ul>
-              <p className="mt-2 text-xs text-primary-500">Pas de lessive, pas de vaisselle imposée, pas d'amende.</p>
-            </div>
-          </section>
+          </div>
 
-          <section className="rounded-md border border-nzoo-gray-darker bg-surface p-5 text-sm text-primary-700">
-            <p className="flex items-center gap-2 font-semibold text-nzoo-dark"><ShieldCheck className="h-4 w-4 text-gold" /> Vous êtes couvert</p>
-            <p className="mt-1">
-              Logement différent de l'annonce ou impossible d'entrer ? Signalez-le dans les {settings.issue_window_hours} heures après votre arrivée :
-              nous vous relogeons ou vous remboursons. Une personne de notre équipe répond sur WhatsApp en {settings.support_reply_minutes} minutes environ,{' '}
-              {settings.support_hours}. <Link to="/garanties" className="font-semibold underline">Nos garanties</Link>
-            </p>
-            <p className="mt-2">L'adresse exacte, le numéro de l'hôte et les consignes d'arrivée s'affichent dans votre réservation dès que le paiement est confirmé.</p>
-          </section>
-
-          <ReviewsSection reviews={reviews} stats={stats} />
+          <aside className="lg:sticky lg:top-28 lg:self-start">
+            {listing.status === 'publie' ? <BookingBox listing={listing} stats={stats} /> : null}
+          </aside>
         </div>
-
-        <aside className="lg:sticky lg:top-24 lg:self-start">
-          {listing.status === 'publie' ? <BookingBox listing={listing} /> : null}
-        </aside>
       </div>
+
+      {similar.length > 0 && (
+        <section className="mt-14 bg-primary-50 py-12">
+          <div className="mx-auto max-w-6xl px-4">
+            <h2 className="mb-6 text-2xl font-semibold">D'autres logements qui pourraient vous plaire</h2>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {similar.map((l) => <ListingCard key={l.id} listing={l} />)}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {listing.status === 'publie' && (
+        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-nzoo-gray bg-white px-4 py-3 lg:hidden">
+          <p>
+            <span className="font-heading text-lg font-bold">{formatUsd(listing.price_per_night_usd)}</span>
+            <span className="text-sm text-primary-500"> / nuit</span>
+          </p>
+          <a href="#reserver" className="rounded-md bg-gold px-5 py-2.5 font-heading text-sm font-semibold text-white">Réserver</a>
+        </div>
+      )}
     </div>
   );
 }
