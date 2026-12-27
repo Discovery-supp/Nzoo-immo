@@ -47,6 +47,9 @@ export interface Listing {
   description: string;
   property_type: PropertyType;
   commune: string;
+  /** Position approximative (quartier), jamais l'adresse exacte */
+  latitude: number | null;
+  longitude: number | null;
   quartier: string;
   landmark: string;
   bedrooms: number;

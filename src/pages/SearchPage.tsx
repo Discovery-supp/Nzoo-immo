@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { SearchX } from 'lucide-react';
+import { List, Map as MapIcon, SearchX } from 'lucide-react';
+import SearchMap from '../components/SearchMap';
 import SearchBar from '../components/SearchBar';
 import { searchToQuery } from '../lib/search';
 import ListingCard from '../components/ListingCard';
@@ -31,6 +32,8 @@ export default function SearchPage() {
   const [rows, setRows] = useState<Listing[] | null>(null);
   const [stats, setStats] = useState<Record<string, ReviewStats>>({});
   const [error, setError] = useState('');
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [mobileView, setMobileView] = useState<'liste' | 'carte'>('liste');
 
   useEffect(() => {
     setRows(null);
@@ -77,7 +80,7 @@ export default function SearchPage() {
         </div>
       </div>
     </section>
-    <div className="mx-auto max-w-6xl px-4 py-8">
+    <div className="mx-auto max-w-7xl px-4 py-8">
 
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-nzoo-gray bg-surface px-3 py-1.5">
@@ -109,15 +112,39 @@ export default function SearchPage() {
         )}
         {rows && rows.length > 0 && (
           <>
-            <p className="mb-4 text-sm text-primary-500">
-              {rows.length} logement{rows.length > 1 ? 's' : ''} {filters.commune ? `à ${filters.commune}` : 'à Kinshasa'}
-              {filters.checkIn && filters.checkOut ? ', libres sur vos dates. Le prix affiché est le prix payé.' : ''}
-            </p>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {rows.map((l) => (
-                <ListingCard key={l.id} listing={l} query={carry} stats={stats[l.id]} nights={nights} />
-              ))}
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
+              <div className={mobileView === 'carte' ? 'hidden lg:block' : ''}>
+                <p className="mb-4 text-sm text-primary-500">
+                  {rows.length} logement{rows.length > 1 ? 's' : ''} {filters.commune ? `à ${filters.commune}` : 'à Kinshasa'}
+                  {filters.checkIn && filters.checkOut ? ', libres sur vos dates. Le prix affiché est le prix payé.' : ''}
+                </p>
+                <div className="grid gap-6 sm:grid-cols-2">
+                  {rows.map((l) => (
+                    <div
+                      key={l.id}
+                      onMouseEnter={() => setActiveId(l.id)}
+                      onMouseLeave={() => setActiveId(null)}
+                      className={`rounded-xl transition ${activeId === l.id ? 'ring-2 ring-gold ring-offset-2' : ''}`}
+                    >
+                      <ListingCard listing={l} query={carry} stats={stats[l.id]} nights={nights} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className={`${mobileView === 'liste' ? 'hidden lg:block' : ''} lg:sticky lg:top-28 lg:self-start`}>
+                <div className="relative isolate z-0 h-[70vh] overflow-hidden rounded-xl border border-nzoo-gray lg:h-[calc(100vh-9rem)]">
+                  <SearchMap listings={rows} activeId={activeId} onActive={setActiveId} query={carry} watch={mobileView} />
+                </div>
+                <p className="mt-2 text-xs text-primary-500">Positions approximatives, au quartier. L'adresse exacte s'affiche après la réservation.</p>
+              </div>
             </div>
+            <button
+              type="button"
+              onClick={() => setMobileView(mobileView === 'liste' ? 'carte' : 'liste')}
+              className="fixed bottom-5 left-1/2 z-[1000] inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-nzoo-dark px-5 py-3 font-heading text-sm font-semibold text-white shadow-medium lg:hidden"
+            >
+              {mobileView === 'liste' ? <><MapIcon className="h-4 w-4" /> Carte</> : <><List className="h-4 w-4" /> Liste</>}
+            </button>
           </>
         )}
       </div>

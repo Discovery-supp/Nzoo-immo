@@ -44,3 +44,32 @@
     border-color: #ccc !important;
   }
 }
+
+/* Pastilles de prix sur la carte des logements */
+.nzoo-pin {
+  display: inline-block;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #000000;
+  font-family: Poppins, system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  border: 1px solid #d3d6db;
+  transition: transform 0.15s;
+}
+.nzoo-pin-active,
+.nzoo-pin:hover {
+  background: #1f3896;
+  color: #ffffff;
+  border-color: #1f3896;
+  transform: scale(1.08);
+}
+.leaflet-container {
+  font-family: Montserrat, system-ui, sans-serif;
+}
+.leaflet-popup-content {
+  margin: 10px;
+}

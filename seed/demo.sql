@@ -174,4 +174,24 @@ insert into public.reviews (booking_id, listing_id, author_id, author_name, rati
 insert into public.bookings (id, listing_id, guest_id, check_in, check_out, guests, price_per_night_usd, cleaning_fee_usd, service_fee_usd, total_usd, discount_usd, host_fee_usd, host_payout_usd, status, guest_phone, guest_message, confirmed_at, payout_status)
 values ('f0000000-0000-4000-8000-000000000013', 'e0000000-0000-4000-8000-000000000005', 'd0000000-0000-4000-8000-000000000006', current_date-45, current_date-43, 2, 55, 10, 0, 120, 0, 11.0, 109.0, 'terminee', '+243 000 000 001 (démo)', 'Bonjour, séjour de démonstration.', now() - interval '48 days', 'verse');
 insert into public.reviews (booking_id, listing_id, author_id, author_name, rating, reality_matched, comment, host_reply, host_replied_at, created_at) values ('f0000000-0000-4000-8000-000000000013','e0000000-0000-4000-8000-000000000005','d0000000-0000-4000-8000-000000000006','Olivier',4,true,'Bien placé pour mes rendez-vous à la Gombe, appartement simple et propre. Avis de démonstration.','',null, now()-interval '42 days');
+-- Positions approximatives (au quartier) des logements de démonstration, pour la carte
+update public.listings l set latitude = v.lat, longitude = v.lng
+from (values
+ ('e0000000-0000-4000-8000-000000000001', -4.3040, 15.3050),
+ ('e0000000-0000-4000-8000-000000000002', -4.3110, 15.2930),
+ ('e0000000-0000-4000-8000-000000000003', -4.3480, 15.2550),
+ ('e0000000-0000-4000-8000-000000000004', -4.3600, 15.3480),
+ ('e0000000-0000-4000-8000-000000000005', -4.3290, 15.2980),
+ ('e0000000-0000-4000-8000-000000000006', -4.3500, 15.2830),
+ ('e0000000-0000-4000-8000-000000000007', -4.3310, 15.2720),
+ ('e0000000-0000-4000-8000-000000000008', -4.4050, 15.2550),
+ ('e0000000-0000-4000-8000-000000000009', -4.3410, 15.3110),
+ ('e0000000-0000-4000-8000-000000000010', -4.3170, 15.3080),
+ ('e0000000-0000-4000-8000-000000000011', -4.3700, 15.2600),
+ ('e0000000-0000-4000-8000-000000000012', -4.4000, 15.3150),
+ ('e0000000-0000-4000-8000-000000000013', -4.3830, 15.3900),
+ ('e0000000-0000-4000-8000-000000000014', -4.4500, 15.2400),
+ ('e0000000-0000-4000-8000-000000000015', -4.3450, 15.3000)
+) as v(id, lat, lng)
+where l.id::text = v.id;
 select (select count(*) from public.listings where id::text like 'e0000000-%') as logements, (select count(*) from public.listing_photos where listing_id::text like 'e0000000-%') as photos, (select count(*) from public.bookings where id::text like 'f0000000-%') as reservations, (select count(*) from public.reviews where listing_id::text like 'e0000000-%') as avis;
