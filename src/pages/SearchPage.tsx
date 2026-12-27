@@ -7,10 +7,14 @@ import ListingCard from '../components/ListingCard';
 import { EmptyState, ErrorBox, Spinner } from '../components/ui';
 import { reviewStats, searchListings } from '../lib/api';
 import { nightsBetween } from '../lib/format';
-import { errorMessage } from '../lib/supabase';
+import { errorMessage, photoUrl } from '../lib/supabase';
 import type { Listing, ReviewStats, SearchFilters } from '../lib/types';
 
+const BANNER_LOCAL = '/img/logements-villa.jpg';
+const BANNER_FALLBACK = photoUrl('demo/13-0-facade.jpg');
+
 export default function SearchPage() {
+  const [bannerSrc, setBannerSrc] = useState(BANNER_LOCAL);
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const filters: SearchFilters = useMemo(
@@ -44,14 +48,38 @@ export default function SearchPage() {
   const carry = searchToQuery({ checkIn: filters.checkIn, checkOut: filters.checkOut, guests: filters.guests });
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
-      <SearchBar
-        compact
-        initial={{ commune: filters.commune, checkIn: filters.checkIn, checkOut: filters.checkOut, guests: filters.guests ?? 1 }}
-        key={params.toString()}
+    <>
+    <section
+      className="relative overflow-hidden"
+      style={{ backgroundColor: '#182C78', backgroundImage: `url(${bannerSrc})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
+    >
+      <img
+        src={bannerSrc}
+        alt=""
+        onError={() => bannerSrc !== BANNER_FALLBACK && setBannerSrc(BANNER_FALLBACK)}
+        className="absolute inset-0 h-full w-full object-cover"
+        style={{ zIndex: 0 }}
       />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/55" style={{ zIndex: 1 }} />
+      <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-12 text-white sm:pb-14 sm:pt-16" style={{ zIndex: 2 }}>
+        <h1 className="text-center text-[30px] font-bold leading-tight text-white sm:text-[44px]">
+          {filters.commune ? `Logements à ${filters.commune}` : 'Nos logements à Kinshasa'}
+        </h1>
+        <p className="mx-auto mt-3 max-w-xl text-center text-white/90">
+          Tous visités par notre équipe. Prix par nuit, ménage compris.
+        </p>
+        <div className="mx-auto mt-8 max-w-5xl">
+          <SearchBar
+            compact
+            initial={{ commune: filters.commune, checkIn: filters.checkIn, checkOut: filters.checkOut, guests: filters.guests ?? 1 }}
+            key={params.toString()}
+          />
+        </div>
+      </div>
+    </section>
+    <div className="mx-auto max-w-6xl px-4 py-8">
 
-      <div className="mt-5 flex flex-wrap items-center gap-3 text-sm">
+      <div className="flex flex-wrap items-center gap-3 text-sm">
         <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-nzoo-gray bg-surface px-3 py-1.5">
           <input type="checkbox" checked={!!filters.power24h} onChange={(e) => update({ power24h: e.target.checked })} />
           Courant assuré (SNEL 24 h, groupe ou solaire)
@@ -94,5 +122,6 @@ export default function SearchPage() {
         )}
       </div>
     </div>
+    </>
   );
 }
