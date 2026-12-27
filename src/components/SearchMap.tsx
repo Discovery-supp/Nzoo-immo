@@ -19,22 +19,22 @@ function priceIcon(label: string, active: boolean) {
   });
 }
 
-function FitBounds({ points }: { points: [number, number][] }) {
-  const map = useMap();
-  useEffect(() => {
-    if (!points.length) return;
-    if (points.length === 1) map.setView(points[0], 14);
-    else map.fitBounds(L.latLngBounds(points), { padding: [40, 40], maxZoom: 14 });
-  }, [map, points]);
-  return null;
+function fit(map: L.Map, points: [number, number][]) {
+  if (!points.length) return;
+  if (points.length === 1) map.setView(points[0], 14);
+  else map.fitBounds(L.latLngBounds(points), { padding: [40, 40], maxZoom: 14 });
 }
 
-function Resize({ watch }: { watch: unknown }) {
+/** Cadre les pastilles, et recadre quand la carte change de taille (mobile : elle est cachée au départ) */
+function FitBounds({ points, watch }: { points: [number, number][]; watch: unknown }) {
   const map = useMap();
   useEffect(() => {
-    const t = setTimeout(() => map.invalidateSize(), 60);
+    const t = setTimeout(() => {
+      map.invalidateSize();
+      fit(map, points);
+    }, 60);
     return () => clearTimeout(t);
-  }, [map, watch]);
+  }, [map, points, watch]);
   return null;
 }
 
@@ -65,8 +65,7 @@ export default function SearchMap({
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      <FitBounds points={points} />
-      <Resize watch={watch} />
+      <FitBounds points={points} watch={watch} />
       {items.map(({ l, pos, price }) => {
         const label = formatUsd(price).replace(',00', '').replace(/\s?\$US/, ' $');
         const cover = l.listing_photos?.[0];

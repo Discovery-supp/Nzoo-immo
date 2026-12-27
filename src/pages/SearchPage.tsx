@@ -112,7 +112,7 @@ export default function SearchPage() {
         )}
         {rows && rows.length > 0 && (
           <>
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
+            <div id="resultats" className="scroll-mt-24 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
               <div className={mobileView === 'carte' ? 'hidden lg:block' : ''}>
                 <p className="mb-4 text-sm text-primary-500">
                   {rows.length} logement{rows.length > 1 ? 's' : ''} {filters.commune ? `à ${filters.commune}` : 'à Kinshasa'}
@@ -140,7 +140,10 @@ export default function SearchPage() {
             </div>
             <button
               type="button"
-              onClick={() => setMobileView(mobileView === 'liste' ? 'carte' : 'liste')}
+              onClick={() => {
+                setMobileView(mobileView === 'liste' ? 'carte' : 'liste');
+                setTimeout(() => document.getElementById('resultats')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+              }}
               className="fixed bottom-5 left-1/2 z-[1000] inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-nzoo-dark px-5 py-3 font-heading text-sm font-semibold text-white shadow-medium lg:hidden"
             >
               {mobileView === 'liste' ? <><MapIcon className="h-4 w-4" /> Carte</> : <><List className="h-4 w-4" /> Liste</>}
