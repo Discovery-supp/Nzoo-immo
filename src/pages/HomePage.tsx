@@ -48,7 +48,7 @@ export default function HomePage() {
   useEffect(() => {
     searchListings({})
       .then(async (rows) => {
-        const top = rows.slice(0, 6);
+        const top = rows.slice(0, 9);
         setListings(top);
         const st = await reviewStats(rows.map((l) => l.id));
         setStats(st);
