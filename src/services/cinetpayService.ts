@@ -77,8 +77,8 @@ export const CONGO_PAYMENT_METHODS = {
 // Configuration par défaut (récupère d'abord les variables Vite, puis fallback REACT_APP_*, puis valeurs par défaut)
 const VITE_ENV: any = (typeof import.meta !== 'undefined' && (import.meta as any).env) || {};
 const DEFAULT_CONFIG: CinetPayConfig = {
-  apiKey: VITE_ENV.VITE_CINETPAY_API_KEY || (typeof process !== 'undefined' ? (process as any).env?.REACT_APP_CINETPAY_API_KEY : undefined) || '17852597076873f647d76131.41366104',
-  siteId: VITE_ENV.VITE_CINETPAY_SITE_ID || (typeof process !== 'undefined' ? (process as any).env?.REACT_APP_CINETPAY_SITE_ID : undefined) || '105901836',
+  apiKey: VITE_ENV.VITE_CINETPAY_API_KEY || (typeof process !== 'undefined' ? (process as any).env?.REACT_APP_CINETPAY_API_KEY : undefined) || '',
+  siteId: VITE_ENV.VITE_CINETPAY_SITE_ID || (typeof process !== 'undefined' ? (process as any).env?.REACT_APP_CINETPAY_SITE_ID : undefined) || '',
   environment: (VITE_ENV.VITE_CINETPAY_ENVIRONMENT as 'PROD' | 'TEST')
     || ((typeof process !== 'undefined' ? (process as any).env?.REACT_APP_CINETPAY_ENVIRONMENT : undefined) as 'PROD' | 'TEST')
     || 'TEST',
