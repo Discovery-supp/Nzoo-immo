@@ -42,9 +42,9 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-night">
       <header className="sticky top-0 z-40 border-b border-nzoo-gray bg-night">
-        <div className="mx-auto flex h-[76px] max-w-6xl items-center justify-between px-4">
+        <div className="mx-auto flex h-[84px] max-w-6xl items-center justify-between px-4">
           <Link to="/" className="flex items-center gap-2" onClick={close}>
-            <img src="/logo-nzoo-immo-header-blue.svg" alt="N'ZOO IMMOBILIER" className="h-auto w-[124px]" />
+            <img src="/logo-nzoo-immo-header-blue.svg" alt="N'ZOO IMMOBILIER" className="h-auto w-[120px]" />
           </Link>
           <nav className="hidden items-center gap-1 md:flex">{links}</nav>
           <div className="hidden items-center gap-2 md:flex">
