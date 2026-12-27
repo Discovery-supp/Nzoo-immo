@@ -66,7 +66,7 @@ const tail = (n: unknown) => {
 async function payoutChanged(db: Db, hostId: string): Promise<Response> {
   const { data: host } = await db
     .from('profiles')
-    .select('id, full_name, phone, payout_number, payout_previous, payout_changed_at, payout_check_needed')
+    .select('id, full_name, phone, payout_method, payout_number, payout_account_number, payout_previous, payout_changed_at, payout_check_needed')
     .eq('id', hostId)
     .single();
   if (!host || !host.payout_check_needed) return json({ skipped: true });
@@ -78,25 +78,32 @@ async function payoutChanged(db: Db, hostId: string): Promise<Response> {
   const extraTeam = (Deno.env.get('TEAM_EMAIL') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   const team = [...new Set([...teamEmails, ...extraTeam])];
   const when = host.payout_changed_at ? time(host.payout_changed_at) : '';
+  // Jamais le numéro complet dans un e-mail : seulement le type et les 3 derniers chiffres
+  const now = host.payout_method === 'virement'
+    ? `compte bancaire ${tail(host.payout_account_number)}`
+    : `mobile money ${tail(host.payout_number)}`;
+  const before = String(host.payout_previous ?? '').startsWith('virement')
+    ? `compte bancaire ${tail(host.payout_previous)}`
+    : `mobile money ${tail(host.payout_previous)}`;
   const { data: settings } = await db.from('app_settings').select('support_whatsapp').eq('id', true).maybeSingle();
   const whatsapp = String(settings?.support_whatsapp ?? '').replace(/\D/g, '');
   const mails: Mail[] = [];
   if (team.length) {
     mails.push({
       to: team,
-      subject: `Numéro de versement changé · ${host.full_name || 'hôte'}`,
-      html: layout('Un hôte a changé son numéro de versement',
-        p(`<strong>${esc(host.full_name || 'Hôte')}</strong> a changé son numéro ${when ? `le ${esc(when)}` : ''} : ancien numéro ${esc(tail(host.payout_previous))}, nouveau ${esc(tail(host.payout_number))}.`) +
-        p("Ses versements sont en pause. Appelez l'hôte sur son numéro connu pour vérifier que c'est bien lui, puis confirmez le numéro dans l'écran Équipe."),
+      subject: `Moyen de versement changé · ${host.full_name || 'hôte'}`,
+      html: layout('Un hôte a changé son moyen de versement',
+        p(`<strong>${esc(host.full_name || 'Hôte')}</strong> a changé son moyen de versement ${when ? `le ${esc(when)}` : ''} : avant, ${esc(before)} ; maintenant, ${esc(now)}.`) +
+        p("Ses versements sont en pause. Appelez l'hôte sur son numéro connu pour vérifier que c'est bien lui, puis confirmez le nouveau moyen dans l'écran Équipe."),
         { label: "Ouvrir l'écran Équipe", url: `${site}/admin` }),
     });
   }
   if (hostEmail) {
     mails.push({
       to: [hostEmail],
-      subject: 'Votre numéro de versement a été changé',
-      html: layout('Votre numéro de versement a été changé',
-        p(`Le numéro qui reçoit vos versements nzoo-immo a été changé${when ? ` le ${esc(when)}` : ''} (nouveau numéro ${esc(tail(host.payout_number))}).`) +
+      subject: 'Votre moyen de versement a été changé',
+      html: layout('Votre moyen de versement a été changé',
+        p(`Le moyen qui reçoit vos versements nzoo-immo a été changé${when ? ` le ${esc(when)}` : ''} : ${esc(now)}.`) +
         p("Par sécurité, notre équipe vous appelle pour le confirmer avant le prochain versement. Si vous n'êtes pas à l'origine de ce changement, contactez-nous tout de suite."),
         undefined, whatsapp),
     });
@@ -179,7 +186,7 @@ Deno.serve(async (req) => {
           to: [hostEmail],
           subject: `Nouvelle réservation confirmée · ${title}`,
           html: layout('Nouvelle réservation confirmée', stay + behalf +
-            p(`Vous recevrez <strong>${usd(b.host_payout_usd)}</strong> sur votre mobile money après l'arrivée du voyageur.`) +
+            p(`Vous recevrez <strong>${usd(b.host_payout_usd)}</strong> par le moyen de versement choisi dans votre compte, après l'arrivée du voyageur.`) +
             (b.wants_airport_pickup ? p("Le voyageur a demandé un transfert depuis l'aéroport de N'djili : notre équipe s'en occupe.") : '') +
             p('Préparez le logement et répondez à ses messages dans la réservation.'),
             { label: 'Ouvrir la réservation', url: link }, whatsapp),

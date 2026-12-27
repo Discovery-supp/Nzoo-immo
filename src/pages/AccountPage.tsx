@@ -17,6 +17,9 @@ export default function AccountPage() {
   const [phone, setPhone] = useState('');
   const [payoutMethod, setPayoutMethod] = useState<PayoutMethod | ''>('');
   const [payoutNumber, setPayoutNumber] = useState('');
+  const [bankName, setBankName] = useState('');
+  const [accountName, setAccountName] = useState('');
+  const [accountNumber, setAccountNumber] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [codeOk, setCodeOk] = useState(false);
@@ -31,6 +34,9 @@ export default function AccountPage() {
       setPhone(profile.phone ?? '');
       setPayoutMethod(profile.payout_method ?? '');
       setPayoutNumber(profile.payout_number ?? '');
+      setBankName(profile.payout_bank_name ?? '');
+      setAccountName(profile.payout_account_name ?? '');
+      setAccountNumber(profile.payout_account_number ?? '');
     }
   }, [profile]);
 
@@ -46,6 +52,7 @@ export default function AccountPage() {
     );
   }
   if (!profile) return <Spinner />;
+  const locked = profile.role === 'hote' && !codeOk;
 
   async function save(e: FormEvent) {
     e.preventDefault();
@@ -56,7 +63,13 @@ export default function AccountPage() {
         full_name: fullName.trim(),
         phone: phone.trim() || null,
         ...(profile!.role !== 'voyageur'
-          ? { payout_method: payoutMethod || null, payout_number: payoutNumber.trim() }
+          ? {
+              payout_method: payoutMethod || null,
+              payout_number: payoutMethod === 'virement' ? '' : payoutNumber.trim(),
+              payout_bank_name: payoutMethod === 'virement' ? bankName.trim() : '',
+              payout_account_name: payoutMethod === 'virement' ? accountName.trim() : '',
+              payout_account_number: payoutMethod === 'virement' ? accountNumber.replace(/\s+/g, ' ').trim() : '',
+            }
           : {}),
       });
       await refreshProfile();
@@ -92,24 +105,39 @@ export default function AccountPage() {
         {profile.role !== 'voyageur' && (
           <div className="grid gap-4 rounded-xl bg-primary-50 p-4 sm:grid-cols-2">
             <p className="text-sm font-semibold sm:col-span-2">Où recevoir vos versements</p>
-            {profile.role === 'hote' && !codeOk && (
+            {locked && (
               <p className="text-xs text-primary-600 sm:col-span-2">
-                Pour changer ce numéro, ouvrez d'abord l'<Link to="/hote" className="underline">espace hôte</Link> et entrez votre code de connexion.
+                Pour changer votre moyen de versement, ouvrez d'abord l'<Link to="/hote" className="underline">espace hôte</Link> et entrez votre code de connexion.
               </p>
             )}
             {profile.payout_check_needed && (
               <p className="rounded-lg bg-amber-50 p-2 text-xs text-amber-900 sm:col-span-2">
-                Nouveau numéro en cours de vérification : notre équipe vous appelle avant le prochain versement.
+                Nouveau moyen de versement en cours de vérification : notre équipe vous appelle avant le prochain versement.
               </p>
             )}
-            <Field label="Mobile money">
-              <Select disabled={profile.role === 'hote' && !codeOk} value={payoutMethod} onChange={(e) => setPayoutMethod(e.target.value as PayoutMethod | '')}>
+            <Field label="Recevoir par">
+              <Select disabled={locked} value={payoutMethod} onChange={(e) => setPayoutMethod(e.target.value as PayoutMethod | '')}>
                 <option value="">Choisir…</option>
-                {Object.entries(PAYOUT_METHODS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                <optgroup label="Mobile money">
+                  {Object.entries(PAYOUT_METHODS).filter(([k]) => k !== 'virement').map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                </optgroup>
+                <option value="virement">{PAYOUT_METHODS.virement}</option>
               </Select>
             </Field>
-            <Field label="Numéro"><Input disabled={profile.role === 'hote' && !codeOk} type="tel" value={payoutNumber} onChange={(e) => setPayoutNumber(e.target.value)} placeholder="+243 …" /></Field>
-            <p className="text-xs text-primary-500 sm:col-span-2">Votre part est versée sur ce numéro 24 heures après l'arrivée du voyageur.</p>
+            {payoutMethod === 'virement' ? (
+              <>
+                <Field label="Banque"><Input disabled={locked} value={bankName} onChange={(e) => setBankName(e.target.value)} placeholder="Nom de la banque" required /></Field>
+                <Field label="Titulaire du compte"><Input disabled={locked} value={accountName} onChange={(e) => setAccountName(e.target.value)} placeholder="Nom exact sur le compte" required /></Field>
+                <Field label="Numéro de compte"><Input disabled={locked} value={accountNumber} onChange={(e) => setAccountNumber(e.target.value)} placeholder="Numéro ou RIB complet" autoComplete="off" required /></Field>
+              </>
+            ) : (
+              <Field label="Numéro mobile money"><Input disabled={locked} type="tel" value={payoutNumber} onChange={(e) => setPayoutNumber(e.target.value)} placeholder="+243 …" /></Field>
+            )}
+            <p className="text-xs text-primary-500 sm:col-span-2">
+              {payoutMethod === 'virement'
+                ? "Votre part est virée sur ce compte après l'arrivée du voyageur. Un virement peut prendre quelques jours selon la banque. Seuls vous et notre équipe voyez ces informations."
+                : "Votre part est versée sur ce numéro 24 heures après l'arrivée du voyageur."}
+            </p>
           </div>
         )}
         <p className={`flex items-center gap-2 text-sm ${profile.id_verified_at ? 'text-emerald-700' : 'text-primary-500'}`}>

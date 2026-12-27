@@ -318,7 +318,7 @@ export async function getProfile(id: string): Promise<Profile | null> {
 
 export async function updateProfile(
   id: string,
-  patch: Partial<Pick<Profile, 'full_name' | 'phone' | 'role' | 'payout_method' | 'payout_number'>>,
+  patch: Partial<Pick<Profile, 'full_name' | 'phone' | 'role' | 'payout_method' | 'payout_number' | 'payout_bank_name' | 'payout_account_name' | 'payout_account_number'>>,
 ): Promise<Profile> {
   const { data, error } = await supabase.from('profiles').update(patch).eq('id', id).select('*').single();
   if (error) throw error;

@@ -1,6 +1,6 @@
 export type Role = 'voyageur' | 'hote' | 'admin';
 
-export type PayoutMethod = 'orange_money' | 'mpesa' | 'airtel_money' | 'afrimoney';
+export type PayoutMethod = 'orange_money' | 'mpesa' | 'airtel_money' | 'afrimoney' | 'virement';
 
 export interface Profile {
   id: string;
@@ -10,6 +10,9 @@ export interface Profile {
   id_verified_at: string | null;
   payout_method: PayoutMethod | null;
   payout_number: string;
+  payout_bank_name?: string;
+  payout_account_name?: string;
+  payout_account_number?: string;
   payout_check_needed?: boolean;
   payout_changed_at?: string | null;
   payout_previous?: string;

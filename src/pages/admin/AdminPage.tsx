@@ -22,7 +22,7 @@ import {
   adminUpdateIncident,
   saveSettings,
 } from '../../lib/api';
-import { BOOKING_STATUS, INCIDENT_KINDS, LISTING_STATUS, PAYOUT_METHODS } from '../../lib/constants';
+import { BOOKING_STATUS, INCIDENT_KINDS, LISTING_STATUS, payoutLabel } from '../../lib/constants';
 import { formatDateTime, formatDay, formatUsd } from '../../lib/format';
 import { errorMessage, photoUrl } from '../../lib/supabase';
 import type { AppSettings, Booking, Incident, Listing, ListingStatus, Profile } from '../../lib/types';
@@ -301,7 +301,7 @@ function MoneyTab() {
   async function confirmNumber(hostId: string) {
     try {
       await adminConfirmPayoutNumber(hostId);
-      toast('Numéro de versement confirmé.');
+      toast('Moyen de versement confirmé.');
       await load();
     } catch (e) {
       setError(errorMessage(e));
@@ -373,13 +373,13 @@ function MoneyTab() {
                   <div>
                     <Link to={`/reservations/${b.id}`} className="font-medium underline">{b.listing?.title}</Link>
                     <p className="text-xs text-primary-500">
-                      {host?.full_name ?? 'Hôte'} · {host?.payout_method ? PAYOUT_METHODS[host.payout_method] : 'moyen non renseigné'} {host?.payout_number || ''}
+                      {host?.full_name ?? 'Hôte'} · {payoutLabel(host)}
                     </p>
                     {host?.payout_check_needed && (
                       <p className="mt-1 rounded-lg bg-amber-50 px-2 py-1 text-xs text-amber-900">
-                        En pause : numéro changé{host.payout_changed_at ? ` le ${formatDateTime(host.payout_changed_at)}` : ''} (ancien : {host.payout_previous || 'inconnu'}).
+                        En pause : moyen de versement changé{host.payout_changed_at ? ` le ${formatDateTime(host.payout_changed_at)}` : ''} (ancien : {host.payout_previous || 'inconnu'}).
                         Appelez l'hôte sur son ancien numéro ou son téléphone connu avant de confirmer.{' '}
-                        <button type="button" className="font-semibold underline" onClick={() => confirmNumber(host.id)}>Numéro vérifié</button>
+                        <button type="button" className="font-semibold underline" onClick={() => confirmNumber(host.id)}>Nouveau moyen vérifié</button>
                       </p>
                     )}
                     <p className={`text-xs ${ready ? 'text-emerald-700' : 'text-primary-500'}`}>

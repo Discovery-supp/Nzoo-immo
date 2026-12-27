@@ -108,7 +108,7 @@ export function TermsPage() {
         <ul>
           <li>L'hôte décrit son logement honnêtement, avec de vraies photos, et le garde conforme à l'annonce.</li>
           <li>Le logement est visité par notre équipe avant sa mise en ligne.</li>
-          <li>nzoo-immo retient une commission de {hostFee} % sur le prix des nuits. Le reste est versé sur le mobile money de l'hôte environ {settings.payout_delay_hours} heures après l'arrivée du voyageur.</li>
+          <li>nzoo-immo retient une commission de {hostFee} % sur le prix des nuits. Le reste est versé sur le mobile money ou le compte bancaire choisi par l'hôte, à partir de {settings.payout_delay_hours} heures après l'arrivée du voyageur. Un virement bancaire peut prendre quelques jours de plus.</li>
           <li>Une annulation par l'hôte peut entraîner la suspension de l'annonce.</li>
           <li>L'hôte reste responsable de ses obligations fiscales et des autorisations nécessaires pour louer son logement.</li>
         </ul>
@@ -150,7 +150,7 @@ export function PrivacyPage() {
           <li>Identité et contact : nom, adresse e-mail, numéro de téléphone, et ceux de la personne qui séjourne si vous réservez pour quelqu'un.</li>
           <li>Réservations : logement, dates, nombre de voyageurs, montants, état du paiement et des remboursements.</li>
           <li>Séjour : messages avec l'hôte, problèmes signalés, photos de l'état des lieux.</li>
-          <li>Hôtes : informations et photos du logement, numéro de mobile money pour les versements.</li>
+          <li>Hôtes : informations et photos du logement, numéro de mobile money ou coordonnées bancaires pour les versements, visibles seulement par l'hôte et l'équipe.</li>
           <li>Technique : données de connexion nécessaires au fonctionnement et à la sécurité du site.</li>
         </ul>
         <p>Nous ne recueillons pas de numéro de carte : le paiement se fait sur la page de CinetPay.</p>

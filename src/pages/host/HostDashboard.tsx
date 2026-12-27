@@ -6,7 +6,7 @@ import { ReviewItem } from '../../components/Reviews';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { hostBookings, hostListings, hostReviews, replyReview } from '../../lib/api';
-import { BOOKING_STATUS, LISTING_STATUS } from '../../lib/constants';
+import { BOOKING_STATUS, LISTING_STATUS, hasPayout } from '../../lib/constants';
 import { formatDay, formatUsd } from '../../lib/format';
 import { errorMessage, photoUrl } from '../../lib/supabase';
 import type { Booking, Listing, Review } from '../../lib/types';
@@ -78,9 +78,9 @@ export default function HostDashboard() {
       />
       {error && <ErrorBox>{error}</ErrorBox>}
       {!error && listings === null && <Spinner />}
-      {listings && listings.length > 0 && profile && !profile.payout_number && (
+      {listings && listings.length > 0 && profile && !hasPayout(profile) && (
         <p className="mb-6 flex items-center gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          <AlertTriangle className="h-4 w-4 shrink-0" /> Indiquez votre numéro mobile money dans <Link to="/compte" className="font-semibold underline">Mon compte</Link> pour recevoir vos versements.
+          <AlertTriangle className="h-4 w-4 shrink-0" /> Indiquez votre mobile money ou votre compte bancaire dans <Link to="/compte" className="font-semibold underline">Mon compte</Link> pour recevoir vos versements.
         </p>
       )}
       {listings && listings.length > 0 && (

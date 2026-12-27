@@ -110,4 +110,19 @@ export const PAYOUT_METHODS: Record<PayoutMethod, string> = {
   mpesa: 'M-Pesa (Vodacom)',
   airtel_money: 'Airtel Money',
   afrimoney: 'Afrimoney',
+  virement: 'Virement bancaire',
 };
+
+/** Le moyen de versement de l'hôte, en clair (pour lui et l'équipe seulement). */
+export function payoutLabel(p: { payout_method: PayoutMethod | null; payout_number?: string; payout_bank_name?: string; payout_account_name?: string; payout_account_number?: string } | undefined): string {
+  if (!p?.payout_method) return 'moyen non renseigné';
+  if (p.payout_method === 'virement') {
+    return ['Virement', p.payout_bank_name, p.payout_account_name, p.payout_account_number].filter(Boolean).join(' · ');
+  }
+  return `${PAYOUT_METHODS[p.payout_method]} ${p.payout_number ?? ''}`.trim();
+}
+
+export function hasPayout(p: { payout_method: PayoutMethod | null; payout_number?: string; payout_account_number?: string } | null | undefined): boolean {
+  if (!p?.payout_method) return false;
+  return p.payout_method === 'virement' ? !!p.payout_account_number : !!p.payout_number;
+}
