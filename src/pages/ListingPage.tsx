@@ -500,13 +500,13 @@ export default function ListingPage() {
               </div>
             </section>
 
-            <section className="border-b border-nzoo-gray py-6">
+            {host && <section className="border-b border-nzoo-gray py-6">
               <div className="flex items-center gap-4">
                 <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gold font-heading text-xl font-semibold text-white">
-                  {(host || 'H').charAt(0).toUpperCase()}
+                  {host.charAt(0).toUpperCase()}
                 </div>
                 <div>
-                  <h2 className="text-xl font-semibold">Votre hôte : {host || 'Hôte'}</h2>
+                  <h2 className="text-xl font-semibold">Votre hôte : {host}</h2>
                   <p className="text-sm text-primary-600">Identité et titre de propriété ou mandat vérifiés par notre équipe.</p>
                 </div>
               </div>
@@ -514,7 +514,7 @@ export default function ListingPage() {
                 <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
                 Vous échangez avec l'hôte dans votre réservation. Notre équipe à Kinshasa répond aussi sur WhatsApp en {settings.support_reply_minutes} minutes environ, {settings.support_hours}.
               </p>
-            </section>
+            </section>}
 
             <section className="my-6 rounded-xl bg-primary-50 p-5 text-sm text-primary-700">
               <p className="flex items-center gap-2 font-heading font-semibold text-nzoo-dark"><ShieldCheck className="h-5 w-5 text-gold" /> Vous êtes couvert</p>
