@@ -55,15 +55,15 @@ function Lightbox({ listing, start, onClose }: { listing: Listing; start: number
     };
   }, [onClose, photos.length]);
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-black/95" role="dialog" aria-modal="true" aria-label="Photos du logement">
+    <div className="fixed inset-0 z-[60] flex flex-col bg-black" role="dialog" aria-modal="true" aria-label="Photos du logement">
       <div className="flex items-center justify-between px-4 py-3 text-white">
         <span className="text-sm">{i + 1} / {photos.length}</span>
         <button onClick={onClose} className="rounded-full p-2 hover:bg-white/10" aria-label="Fermer les photos">
           <X className="h-6 w-6" />
         </button>
       </div>
-      <div className="relative flex flex-1 items-center justify-center px-4 pb-6">
-        <img src={photoUrl(photos[i].storage_path)} alt={`Photo ${i + 1}`} className="max-h-full max-w-full rounded-md object-contain" />
+      <div className="relative flex min-h-0 flex-1 items-center justify-center px-4 pb-6">
+        <img src={photoUrl(photos[i].storage_path)} alt={`Photo ${i + 1}`} className="max-h-[calc(100vh-6rem)] max-w-full rounded-md object-contain" />
         {photos.length > 1 && (
           <>
             <button onClick={() => setI((i - 1 + photos.length) % photos.length)} className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-3 text-nzoo-dark" aria-label="Photo précédente">
