@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Send, MessagesSquare } from 'lucide-react';
+import { Send, MessagesSquare, ShieldAlert } from 'lucide-react';
 import { Button, Textarea } from '../ui';
 import { bookingMessages, sendMessage } from '../../lib/api';
 import { formatDateTime } from '../../lib/format';
@@ -8,7 +8,7 @@ import type { BookingMessage } from '../../lib/types';
 
 const ROLE_LABEL = { voyageur: 'Voyageur', hote: 'Hôte', equipe: 'Équipe nzoo-immo' } as const;
 
-export default function MessagesPanel({ bookingId, myRole }: { bookingId: string; myRole: 'voyageur' | 'hote' | 'equipe' }) {
+export default function MessagesPanel({ bookingId, myRole, paid = true }: { bookingId: string; myRole: 'voyageur' | 'hote' | 'equipe'; paid?: boolean }) {
   const [rows, setRows] = useState<BookingMessage[]>([]);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -48,6 +48,13 @@ export default function MessagesPanel({ bookingId, myRole }: { bookingId: string
     <section className="rounded-2xl bg-surface p-5 shadow-soft">
       <h2 className="flex items-center gap-2 font-heading text-lg font-bold"><MessagesSquare className="h-5 w-5" /> Messages</h2>
       <p className="mt-1 text-xs text-primary-500">Entre le voyageur, l'hôte et notre équipe, qui lit aussi cette conversation en cas de litige.</p>
+      <p className="mt-3 flex gap-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-950">
+        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+        <span>
+          nzoo-immo ne vous demandera jamais de payer par message, par WhatsApp ou par un lien. Payez seulement avec le bouton de cette réservation.
+          {!paid && myRole !== 'equipe' && ' Avant le paiement, les liens, adresses e-mail et numéros de téléphone ne passent pas : le numéro de l\'hôte s\'affiche dès que le paiement est reçu.'}
+        </span>
+      </p>
       <div className="mt-3 max-h-80 space-y-2 overflow-y-auto">
         {rows.length === 0 && <p className="text-sm text-primary-500">Pas encore de message.</p>}
         {rows.map((m) => {

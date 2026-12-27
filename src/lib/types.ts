@@ -10,6 +10,9 @@ export interface Profile {
   id_verified_at: string | null;
   payout_method: PayoutMethod | null;
   payout_number: string;
+  payout_check_needed?: boolean;
+  payout_changed_at?: string | null;
+  payout_previous?: string;
   created_at: string;
 }
 

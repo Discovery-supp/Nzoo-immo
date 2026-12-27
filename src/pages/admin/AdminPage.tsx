@@ -6,6 +6,7 @@ import { Badge, Button, EmptyState, ErrorBox, Field, Input, PageTitle, Spinner, 
 import { useSettings } from '../../context/SettingsContext';
 import { useToast } from '../../context/ToastContext';
 import {
+  adminConfirmPayoutNumber,
   adminBookings,
   adminConfirmPaid,
   adminIncidents,
@@ -297,6 +298,16 @@ function MoneyTab() {
     return start + settings.payout_delay_hours * 3_600_000;
   };
 
+  async function confirmNumber(hostId: string) {
+    try {
+      await adminConfirmPayoutNumber(hostId);
+      toast('Numéro de versement confirmé.');
+      await load();
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  }
+
   async function payout(b: Booking) {
     const ref = (refs[b.id] ?? '').trim();
     if (!ref) {
@@ -364,6 +375,13 @@ function MoneyTab() {
                     <p className="text-xs text-primary-500">
                       {host?.full_name ?? 'Hôte'} · {host?.payout_method ? PAYOUT_METHODS[host.payout_method] : 'moyen non renseigné'} {host?.payout_number || ''}
                     </p>
+                    {host?.payout_check_needed && (
+                      <p className="mt-1 rounded-lg bg-amber-50 px-2 py-1 text-xs text-amber-900">
+                        En pause : numéro changé{host.payout_changed_at ? ` le ${formatDateTime(host.payout_changed_at)}` : ''} (ancien : {host.payout_previous || 'inconnu'}).
+                        Appelez l'hôte sur son ancien numéro ou son téléphone connu avant de confirmer.{' '}
+                        <button type="button" className="font-semibold underline" onClick={() => confirmNumber(host.id)}>Numéro vérifié</button>
+                      </p>
+                    )}
                     <p className={`text-xs ${ready ? 'text-emerald-700' : 'text-primary-500'}`}>
                       {ready ? 'À verser maintenant' : `À verser à partir du ${formatDateTime(new Date(dueAt(b)).toISOString())}`}
                       {b.arrived_at ? '' : ' (arrivée non confirmée par le voyageur)'}
@@ -372,7 +390,7 @@ function MoneyTab() {
                   <div className="flex items-center gap-2">
                     <span className="font-semibold">{formatUsd(b.host_payout_usd)}</span>
                     <Input className="w-36 py-1.5 text-xs" placeholder="Réf. transaction" value={refs[b.id] ?? ''} onChange={(e) => setRefs({ ...refs, [b.id]: e.target.value })} />
-                    <Button variant="outline" className="px-3 py-1.5 text-xs" onClick={() => payout(b)}><Wallet className="h-3.5 w-3.5" /> Versé</Button>
+                    <Button variant="outline" className="px-3 py-1.5 text-xs" disabled={!!host?.payout_check_needed} onClick={() => payout(b)}><Wallet className="h-3.5 w-3.5" /> Versé</Button>
                   </div>
                 </li>
               );

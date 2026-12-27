@@ -28,12 +28,81 @@ function layout(title: string, body: string, button?: { label: string; url: stri
   </div>
   <p style="font-size:12px;color:#5F6369;margin:16px 0 0">
     ${whatsapp ? `Une question ? Notre équipe à Kinshasa vous répond sur <a href="https://wa.me/${whatsapp}" style="color:#1F3896">WhatsApp</a>.<br>` : ''}
-    Vous recevez ce message parce qu'une réservation a été faite sur nzoo-immo.
+    Vous recevez ce message à propos de votre compte ou d'une réservation sur nzoo-immo.
   </p>
 </div></body></html>`;
 }
 
 const p = (s: string) => `<p style="margin:0 0 10px;line-height:1.5">${s}</p>`;
+
+type Db = ReturnType<typeof adminClient>;
+
+async function sendAll(mails: Mail[], label: string): Promise<Response> {
+  const key = Deno.env.get('RESEND_API_KEY');
+  if (!key) {
+    console.log(`booking-notify ${label} : ${mails.length} e-mail(s) prêts, non envoyés (RESEND_API_KEY absent)`);
+    return json({ skipped: true, prepared: mails.length });
+  }
+  const from = Deno.env.get('RESEND_FROM') ?? "N'ZOO IMMOBILIER <onboarding@resend.dev>";
+  let sent = 0;
+  for (const m of mails) {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from, to: m.to, subject: m.subject, html: m.html }),
+    });
+    if (res.ok) sent += 1;
+    else console.error('booking-notify : envoi refusé', res.status, (await res.text()).slice(0, 300));
+  }
+  return json({ sent, prepared: mails.length });
+}
+
+/** Ne montre que la fin d'un numéro dans un e-mail. */
+const tail = (n: unknown) => {
+  const digits = String(n ?? '').replace(/\D/g, '');
+  return digits ? `se terminant par ${digits.slice(-3)}` : 'vide';
+};
+
+async function payoutChanged(db: Db, hostId: string): Promise<Response> {
+  const { data: host } = await db
+    .from('profiles')
+    .select('id, full_name, phone, payout_number, payout_previous, payout_changed_at, payout_check_needed')
+    .eq('id', hostId)
+    .single();
+  if (!host || !host.payout_check_needed) return json({ skipped: true });
+  const site = (Deno.env.get('SITE_URL') ?? 'https://nzoo-immo.pages.dev').replace(/\/$/, '');
+  const emailOf = async (id: string) => (await db.auth.admin.getUserById(id)).data.user?.email ?? null;
+  const hostEmail = await emailOf(host.id);
+  const { data: admins } = await db.from('profiles').select('id').eq('role', 'admin');
+  const teamEmails = (await Promise.all((admins ?? []).map((a) => emailOf(a.id)))).filter(Boolean) as string[];
+  const extraTeam = (Deno.env.get('TEAM_EMAIL') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  const team = [...new Set([...teamEmails, ...extraTeam])];
+  const when = host.payout_changed_at ? time(host.payout_changed_at) : '';
+  const { data: settings } = await db.from('app_settings').select('support_whatsapp').eq('id', true).maybeSingle();
+  const whatsapp = String(settings?.support_whatsapp ?? '').replace(/\D/g, '');
+  const mails: Mail[] = [];
+  if (team.length) {
+    mails.push({
+      to: team,
+      subject: `Numéro de versement changé · ${host.full_name || 'hôte'}`,
+      html: layout('Un hôte a changé son numéro de versement',
+        p(`<strong>${esc(host.full_name || 'Hôte')}</strong> a changé son numéro ${when ? `le ${esc(when)}` : ''} : ancien numéro ${esc(tail(host.payout_previous))}, nouveau ${esc(tail(host.payout_number))}.`) +
+        p("Ses versements sont en pause. Appelez l'hôte sur son numéro connu pour vérifier que c'est bien lui, puis confirmez le numéro dans l'écran Équipe."),
+        { label: "Ouvrir l'écran Équipe", url: `${site}/admin` }),
+    });
+  }
+  if (hostEmail) {
+    mails.push({
+      to: [hostEmail],
+      subject: 'Votre numéro de versement a été changé',
+      html: layout('Votre numéro de versement a été changé',
+        p(`Le numéro qui reçoit vos versements nzoo-immo a été changé${when ? ` le ${esc(when)}` : ''} (nouveau numéro ${esc(tail(host.payout_number))}).`) +
+        p("Par sécurité, notre équipe vous appelle pour le confirmer avant le prochain versement. Si vous n'êtes pas à l'origine de ce changement, contactez-nous tout de suite."),
+        undefined, whatsapp),
+    });
+  }
+  return await sendAll(mails, `versement_change ${String(host.id).slice(0, 8)}`);
+}
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'Méthode non autorisée' }, 405);
@@ -44,7 +113,14 @@ Deno.serve(async (req) => {
   if (allowed !== true) return json({ error: 'Non autorisé' }, 401);
 
   try {
-    const { booking_id, event } = await req.json().catch(() => ({}));
+    const { booking_id, event, host_id } = await req.json().catch(() => ({}));
+
+    // Un hôte a changé son numéro de versement : alerte à l'équipe et à l'hôte
+    if (event === 'versement_change') {
+      if (typeof host_id !== 'string') return json({ error: 'Demande incomplète' }, 400);
+      return await payoutChanged(db, host_id);
+    }
+
     if (typeof booking_id !== 'string' || !['creee', 'confirmee', 'annulee'].includes(event)) {
       return json({ error: 'Demande incomplète' }, 400);
     }
@@ -163,23 +239,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    const key = Deno.env.get('RESEND_API_KEY');
-    if (!key) {
-      console.log(`booking-notify ${event} ${ref} : ${mails.length} e-mail(s) prêts, non envoyés (RESEND_API_KEY absent)`);
-      return json({ skipped: true, prepared: mails.length });
-    }
-    const from = Deno.env.get('RESEND_FROM') ?? "N'ZOO IMMOBILIER <onboarding@resend.dev>";
-    let sent = 0;
-    for (const m of mails) {
-      const res = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from, to: m.to, subject: m.subject, html: m.html }),
-      });
-      if (res.ok) sent += 1;
-      else console.error('booking-notify : envoi refusé', res.status, (await res.text()).slice(0, 300));
-    }
-    return json({ sent, prepared: mails.length });
+    return await sendAll(mails, `${event} ${ref}`);
   } catch (e) {
     console.error(e);
     return json({ error: 'Erreur interne' }, 500);

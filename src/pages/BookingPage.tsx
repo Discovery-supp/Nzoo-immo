@@ -406,7 +406,7 @@ export default function BookingPage() {
 
       {paid && <ReviewPanel bookingId={booking.id} canWrite={isGuest && stayOver} />}
 
-      {booking.cancelled_by !== 'systeme' && <MessagesPanel bookingId={booking.id} myRole={myRole} />}
+      {booking.cancelled_by !== 'systeme' && <MessagesPanel bookingId={booking.id} myRole={myRole} paid={booking.status !== 'en_attente_paiement'} />}
 
       {payments.length > 0 && (
         <p className="text-xs text-primary-500">

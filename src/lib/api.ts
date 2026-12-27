@@ -630,6 +630,11 @@ export async function adminProfilesByIds(ids: string[]): Promise<Record<string, 
   return Object.fromEntries((data as Profile[]).map((p) => [p.id, p]));
 }
 
+export async function adminConfirmPayoutNumber(hostId: string): Promise<void> {
+  const { error } = await supabase.rpc('admin_confirm_payout_number', { p_host_id: hostId });
+  if (error) throw error;
+}
+
 export async function adminSetIdentityVerified(userId: string, verified: boolean): Promise<void> {
   const { error } = await supabase.rpc('admin_set_identity_verified', { p_user_id: userId, p_verified: verified });
   if (error) throw error;
