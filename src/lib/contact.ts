@@ -47,6 +47,7 @@ export function translateOtpError(message: string): string {
     return "L'envoi d'e-mails n'est pas encore ouvert à toutes les adresses. Notre équipe le règle : en attendant, contactez-nous sur WhatsApp.";
   }
   if (/rate limit|too many|security purposes/i.test(message)) return 'Trop de demandes de code. Patientez une minute puis réessayez.';
-  if (/expired|invalid/i.test(message)) return 'Ce code est incorrect ou a expiré. Vérifiez-le ou demandez-en un nouveau.';
+  if (/email/i.test(message) && /invalid/i.test(message)) return "Cette adresse e-mail n'est pas acceptée. Vérifiez-la ou utilisez-en une autre.";
+  if (/token|otp|code/i.test(message) && /expired|invalid/i.test(message)) return 'Ce code est incorrect ou a expiré. Vérifiez-le ou demandez-en un nouveau.';
   return message;
 }

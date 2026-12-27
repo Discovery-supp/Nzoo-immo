@@ -91,7 +91,9 @@ function Gallery({ listing }: { listing: Listing }) {
       </div>
     );
   }
-  const side = photos.slice(1, 5);
+  // Vignettes : 4, 2 ou 1, pour que la mosaïque reste pleine (les autres photos s'ouvrent avec « Voir les photos »)
+  const rest = photos.length - 1;
+  const side = photos.slice(1, 1 + (rest >= 4 ? 4 : rest >= 2 ? 2 : rest));
   return (
     <>
       {/* Mobile : une photo à la fois */}
@@ -113,15 +115,15 @@ function Gallery({ listing }: { listing: Listing }) {
       </div>
 
       {/* Ordinateur : grande photo et vignettes */}
-      <div className={`relative hidden h-[460px] gap-2 sm:grid ${side.length >= 4 ? 'grid-cols-4 grid-rows-2' : side.length ? 'grid-cols-3 grid-rows-2' : 'grid-cols-1'}`}>
-        <button onClick={() => setOpen(0)} className="col-span-2 row-span-2 overflow-hidden rounded-l-xl bg-primary-100" aria-label="Voir la photo 1">
+      <div className={`relative hidden h-[460px] gap-2 sm:grid ${side.length === 4 ? 'grid-cols-4 grid-rows-2' : side.length ? 'grid-cols-3 grid-rows-2' : 'grid-cols-1'}`}>
+        <button onClick={() => setOpen(0)} className={`overflow-hidden bg-primary-100 ${side.length ? 'col-span-2 row-span-2 rounded-l-xl' : 'rounded-xl'}`} aria-label="Voir la photo 1">
           <img src={photoUrl(photos[0].storage_path)} alt={`${listing.title}, photo 1`} className="h-full w-full object-cover transition duration-300 hover:scale-[1.02]" />
         </button>
         {side.map((p, k) => (
           <button
             key={p.storage_path}
             onClick={() => setOpen(k + 1)}
-            className={`overflow-hidden bg-primary-100 ${side.length >= 4 ? (k === 1 ? 'rounded-tr-xl' : k === 3 ? 'rounded-br-xl' : '') : side.length < 3 ? 'row-span-2 last:rounded-r-xl' : (k === 0 ? 'rounded-tr-xl' : k === 1 ? 'rounded-br-xl' : '')}`}
+            className={`overflow-hidden bg-primary-100 ${side.length === 4 ? (k === 1 ? 'rounded-tr-xl' : k === 3 ? 'rounded-br-xl' : '') : side.length === 1 ? 'row-span-2 rounded-r-xl' : k === 0 ? 'rounded-tr-xl' : 'rounded-br-xl'}`}
             aria-label={`Voir la photo ${k + 2}`}
           >
             <img src={photoUrl(p.storage_path)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-300 hover:scale-[1.03]" />
