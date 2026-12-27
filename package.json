@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/fetch-hero.mjs",
     "build": "vite build",
     "build:check": "tsc --noEmit -p tsconfig.app.json && vite build",
     "lint": "eslint .",

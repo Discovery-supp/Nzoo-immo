@@ -47,4 +47,4 @@ temp/
 # test_resend_*.cjs
 
 # Supabase
-.supabase/
+.supabase/public/img/accueil-salon.jpg

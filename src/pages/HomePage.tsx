@@ -6,8 +6,10 @@ import { Spinner } from '../components/ui';
 import { listingReviews, reviewStats, searchListings } from '../lib/api';
 import { photoUrl } from '../lib/supabase';
 
-// Photo du bandeau : fixe, pour qu'elle s'affiche tout de suite, sans attendre les annonces
-const HERO_PHOTO = photoUrl('demo/00-1-salon.jpg');
+// Photo du bandeau : servie par le site lui-même (téléchargée au build, scripts/fetch-hero.mjs),
+// avec l'adresse Pexels en secours si le fichier manque.
+const HERO_LOCAL = '/img/accueil-salon.jpg';
+const HERO_FALLBACK = photoUrl('demo/00-1-salon.jpg');
 import { useSettings } from '../context/SettingsContext';
 import type { Listing, Review, ReviewStats } from '../lib/types';
 
@@ -40,6 +42,7 @@ const PROMISES = [
 
 export default function HomePage() {
   const [listings, setListings] = useState<Listing[] | null>(null);
+  const [heroSrc, setHeroSrc] = useState(HERO_LOCAL);
   const [stats, setStats] = useState<Record<string, ReviewStats>>({});
   const { settings } = useSettings();
 
@@ -73,7 +76,13 @@ export default function HomePage() {
   return (
     <>
       <section className="relative isolate flex min-h-[600px] items-center overflow-hidden bg-primary-800 sm:min-h-[640px]">
-        <img src={HERO_PHOTO} alt="" fetchPriority="high" className="absolute inset-0 -z-10 h-full w-full object-cover" />
+        <img
+          src={heroSrc}
+          alt=""
+          fetchPriority="high"
+          onError={() => heroSrc !== HERO_FALLBACK && setHeroSrc(HERO_FALLBACK)}
+          className="absolute inset-0 -z-10 h-full w-full object-cover"
+        />
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/55 via-black/35 to-black/55" />
         <div className="mx-auto w-full max-w-5xl px-4 py-16 text-center text-white sm:py-24">
           <h1 className="text-[34px] font-bold leading-[1.15] text-white sm:text-[54px]">Logements meublés à Kinshasa</h1>
