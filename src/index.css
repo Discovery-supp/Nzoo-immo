@@ -73,3 +73,7 @@
 .leaflet-popup-content {
   margin: 10px;
 }
+.leaflet-container .leaflet-popup-content a {
+  color: #000000;
+  text-decoration: none;
+}
