@@ -176,8 +176,8 @@ export async function bookingPayments(bookingId: string): Promise<Payment[]> {
 }
 
 /** Ouvre le paiement mobile money (fonction serveur) et renvoie l'adresse CinetPay. */
-export async function startPayment(bookingId: string): Promise<string> {
-  const { data, error } = await supabase.functions.invoke('create-payment', { body: { booking_id: bookingId } });
+export async function startPayment(bookingId: string, channel?: 'MOBILE_MONEY' | 'CREDIT_CARD'): Promise<string> {
+  const { data, error } = await supabase.functions.invoke('create-payment', { body: { booking_id: bookingId, channel } });
   if (error) {
     const ctx = (error as { context?: Response }).context;
     const body = ctx ? await ctx.json().catch(() => null) : null;

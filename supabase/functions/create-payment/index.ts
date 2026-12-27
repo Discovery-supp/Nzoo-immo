@@ -1,5 +1,5 @@
 // Ouvre un paiement mobile money CinetPay pour une réservation en attente.
-// Appelée par le voyageur connecté : { booking_id }
+// Appelée par le voyageur connecté : { booking_id, channel? }
 import { adminClient, amountInCurrency, corsHeaders, json, requireEnv } from '../_shared/cinetpay.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 
@@ -17,7 +17,9 @@ Deno.serve(async (req) => {
     if (userError || !userData.user) return json({ error: 'Connectez-vous pour payer' }, 401);
     const user = userData.user;
 
-    const { booking_id } = await req.json().catch(() => ({}));
+    const { booking_id, channel } = await req.json().catch(() => ({}));
+    // Le voyageur choisit mobile money ou carte ; sinon le réglage par défaut (ALL)
+    const channels = channel === 'MOBILE_MONEY' || channel === 'CREDIT_CARD' ? channel : (Deno.env.get('CINETPAY_CHANNELS') ?? 'ALL');
     if (typeof booking_id !== 'string') return json({ error: 'Réservation manquante' }, 400);
 
     const db = adminClient();
@@ -53,8 +55,8 @@ Deno.serve(async (req) => {
       amount,
       currency,
       description: `Sejour nzoo-immo ${booking.id.slice(0, 8)}`,
-      // ALL = mobile money + carte bancaire (diaspora). Réglable dans les secrets.
-      channels: Deno.env.get('CINETPAY_CHANNELS') ?? 'ALL',
+      // MOBILE_MONEY, CREDIT_CARD ou ALL (mobile money + carte)
+      channels,
       lang: 'fr',
       notify_url: `${functionsUrl}/cinetpay-notify`,
       return_url: `${siteUrl}/reservations/${booking.id}?tx=${transactionId}`,

@@ -13,6 +13,7 @@ import HomePage from './pages/HomePage';
 const SearchPage = lazy(() => import('./pages/SearchPage'));
 const ListingPage = lazy(() => import('./pages/ListingPage'));
 const BookingPage = lazy(() => import('./pages/BookingPage'));
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
 const TripsPage = lazy(() => import('./pages/TripsPage'));
 const AccountPage = lazy(() => import('./pages/AccountPage'));
 const HostDashboard = lazy(() => import('./pages/host/HostDashboard'));
@@ -42,6 +43,7 @@ export default function App() {
                   <Route path="/" element={<HomePage />} />
                   <Route path="/logements" element={<SearchPage />} />
                   <Route path="/logements/:id" element={<ListingPage />} />
+                  <Route path="/logements/:id/reserver" element={<CheckoutPage />} />
                   <Route path="/garanties" element={<GuaranteesPage />} />
                   <Route path="/connexion" element={<LoginPage />} />
                   <Route path="/inscription" element={<SignupPage />} />
