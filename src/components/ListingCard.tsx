@@ -45,7 +45,7 @@ export default function ListingCard({
       </div>
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="line-clamp-2 text-[22px] leading-snug">{displayTitle}</h3>
+          <h3 className="line-clamp-2 text-[18px] leading-snug">{displayTitle}</h3>
           {stats && stats.review_count > 0 && (
             <span className="mt-1 inline-flex shrink-0 items-center gap-1 text-sm">
               <Star className="h-3.5 w-3.5 fill-gold-light text-gold-light" /> {stats.avg_rating.toFixed(1)}

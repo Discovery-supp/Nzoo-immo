@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,29 +6,28 @@
 
 @layer base {
   html {
-    font-family: 'Source Sans 3', system-ui, sans-serif;
+    font-family: Montserrat, system-ui, sans-serif;
     color-scheme: light;
     -webkit-tap-highlight-color: transparent;
   }
   body {
-    font-size: 17px;
+    font-size: 16px;
     @apply bg-night font-sans text-nzoo-dark antialiased;
   }
   h1, h2, h3, h4 {
     @apply font-heading font-semibold;
   }
-  /* Cormorant a un petit œil : on l'agrandit pour rester lisible aux petites tailles */
-  .font-heading, h1, h2, h3, h4 {
-    font-size-adjust: 0.47;
-    font-variant-numeric: lining-nums;
+  /* Charte : Poppins pour les titres, boutons et menus ; Montserrat pour le texte courant */
+  button, nav a, header a, label {
+    font-family: Poppins, system-ui, sans-serif;
   }
   ::selection {
-    background: #8C6428;
+    background: #1F3896;
     color: #FFFFFF;
   }
   select option {
     background: #FFFFFF;
-    color: #2B2620;
+    color: #000000;
   }
   input[type='date'] {
     min-height: 1.5rem;

@@ -5,6 +5,9 @@ import ListingCard from '../components/ListingCard';
 import { Spinner } from '../components/ui';
 import { listingReviews, reviewStats, searchListings } from '../lib/api';
 import { photoUrl } from '../lib/supabase';
+
+// Photo du bandeau : fixe, pour qu'elle s'affiche tout de suite, sans attendre les annonces
+const HERO_PHOTO = photoUrl('demo/00-1-salon.jpg');
 import { useSettings } from '../context/SettingsContext';
 import type { Listing, Review, ReviewStats } from '../lib/types';
 
@@ -62,8 +65,6 @@ export default function HomePage() {
       .catch(() => setListings([]));
   }, []);
 
-  const heroListing = listings?.[0];
-  const heroPhoto = heroListing?.listing_photos?.[1] ?? heroListing?.listing_photos?.[0];
   const bandPhoto = listings?.[2]?.listing_photos?.[1] ?? listings?.[1]?.listing_photos?.[1];
   const all = Object.values(stats).filter((x) => x.review_count > 0);
   const reviewCount = all.reduce((n, x) => n + x.review_count, 0);
@@ -71,12 +72,12 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="relative isolate overflow-hidden">
-        {heroPhoto && <img src={photoUrl(heroPhoto.storage_path)} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />}
-        <div className="absolute inset-0 -z-10 bg-night/55" />
-        <div className="mx-auto max-w-5xl px-4 pb-14 pt-16 text-center sm:pb-20 sm:pt-24">
-          <h1 className="text-[40px] leading-[1.05] sm:text-[64px]">Logements meublés à Kinshasa</h1>
-          <p className="mx-auto mt-4 max-w-xl text-[17px] font-medium text-primary-800">
+      <section className="relative isolate flex min-h-[600px] items-center overflow-hidden bg-primary-800 sm:min-h-[640px]">
+        <img src={HERO_PHOTO} alt="" fetchPriority="high" className="absolute inset-0 -z-10 h-full w-full object-cover" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/55 via-black/35 to-black/55" />
+        <div className="mx-auto w-full max-w-5xl px-4 py-16 text-center text-white sm:py-24">
+          <h1 className="text-[34px] font-bold leading-[1.15] text-white sm:text-[54px]">Logements meublés à Kinshasa</h1>
+          <p className="mx-auto mt-4 max-w-xl text-[16px] font-medium text-white/90 sm:text-[18px]">
             Appartements, studios et villas à la nuit, visités par notre équipe avant d'être mis en ligne.
           </p>
           <div className="mx-auto mt-10 max-w-4xl">
@@ -87,7 +88,7 @@ export default function HomePage() {
 
       <section className="mx-auto max-w-6xl px-4 pt-16">
         <div className="mb-8 text-center">
-          <h2 className="text-[34px] sm:text-[42px]">Nos logements</h2>
+          <h2 className="text-[28px] sm:text-[34px]">Nos logements</h2>
           <p className="mt-2 text-primary-600">Prix par nuit, ménage compris. Rien ne s'ajoute au moment de payer.</p>
         </div>
         {listings === null ? (
@@ -114,16 +115,16 @@ export default function HomePage() {
       {reviewCount > 0 && (
         <section className="relative isolate mt-16 overflow-hidden">
           {bandPhoto && <img src={photoUrl(bandPhoto.storage_path)} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />}
-          <div className="absolute inset-0 -z-10 bg-[#2B2620]/70" />
+          <div className="absolute inset-0 -z-10 bg-gold/85" />
           <div className="mx-auto grid max-w-5xl items-center gap-8 px-4 py-14 text-white sm:grid-cols-[auto_1fr] sm:gap-14 sm:py-16">
             <div className="text-center sm:text-left">
-              <p className="font-sans text-7xl font-semibold leading-none">{average.toFixed(1).replace('.', ',')}</p>
+              <p className="font-heading text-7xl font-bold leading-none">{average.toFixed(1).replace('.', ',')}</p>
               <p className="mt-2 text-sm text-white/85">sur 5, {reviewCount} avis de voyageurs</p>
             </div>
             {quote && (
               <figure>
-                <p className="text-gold-light" aria-label={`${quote.review.rating} sur 5`}>{'★'.repeat(quote.review.rating)}</p>
-                <blockquote className="mt-2 font-heading text-2xl leading-snug sm:text-[28px]">« {quote.review.comment} »</blockquote>
+                <p className="text-white" aria-label={`${quote.review.rating} sur 5`}>{'★'.repeat(quote.review.rating)}</p>
+                <blockquote className="mt-2 font-heading text-xl font-medium leading-snug sm:text-2xl">« {quote.review.comment} »</blockquote>
                 <figcaption className="mt-3 text-sm text-white/85">{quote.review.author_name}, séjour à {quote.commune}</figcaption>
               </figure>
             )}
@@ -134,7 +135,7 @@ export default function HomePage() {
       <section className="mx-auto mt-16 max-w-6xl px-4">
         <div className="grid gap-12 md:grid-cols-[3fr_2fr]">
           <div>
-            <h2 className="text-[30px]">Comment nous travaillons</h2>
+            <h2 className="text-[26px]">Comment nous travaillons</h2>
             <ul className="mt-4 space-y-3 text-primary-700">
               {PROMISES.map((p) => (
                 <li key={p.title}>
@@ -147,7 +148,7 @@ export default function HomePage() {
             </p>
           </div>
           <div className="rounded-xl bg-surface p-7 shadow-soft">
-            <h2 className="text-[30px]">Vous louez un logement ?</h2>
+            <h2 className="text-[26px]">Vous louez un logement ?</h2>
             <p className="mt-3 text-primary-700">
               Décrivez-le en quelques minutes. Un agent passe le vérifier, puis nous le mettons en ligne. Les voyageurs paient avant d'arriver.
             </p>

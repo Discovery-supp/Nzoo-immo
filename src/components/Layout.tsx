@@ -42,9 +42,9 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-night">
       <header className="sticky top-0 z-40 border-b border-nzoo-gray bg-night">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+        <div className="mx-auto flex h-[76px] max-w-6xl items-center justify-between px-4">
           <Link to="/" className="flex items-center gap-2" onClick={close}>
-            <img src="/logo-nzoo-immo-header-ink.svg" alt="nzoo-immo" className="h-9 w-auto" />
+            <img src="/logo-nzoo-immo-header-blue.svg" alt="N'ZOO IMMOBILIER" className="h-auto w-[124px]" />
           </Link>
           <nav className="hidden items-center gap-1 md:flex">{links}</nav>
           <div className="hidden items-center gap-2 md:flex">
@@ -107,21 +107,21 @@ export default function Layout({ children }: { children: ReactNode }) {
 
       <main className="flex-1">{children}</main>
 
-      <footer className="mt-20 border-t border-nzoo-gray bg-night">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm text-primary-600 sm:grid-cols-3">
+      <footer className="mt-20 bg-gold text-white">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm text-white/85 sm:grid-cols-3">
           <div>
-            <img src="/logo-nzoo-immo-header-ink.svg" alt="nzoo-immo" className="mb-3 h-8 w-auto" />
+            <img src="/logo-nzoo-immo-header-white.svg" alt="N'ZOO IMMOBILIER" className="mb-4 h-auto w-[132px]" />
             <p>Logements à la nuit à Kinshasa, vérifiés sur place par notre équipe.</p>
           </div>
           <div className="space-y-2">
-            <p className="flex items-center gap-2 font-semibold text-nzoo-dark">Notre promesse</p>
+            <p className="flex items-center gap-2 font-heading font-semibold text-white">Notre promesse</p>
             <p>Courant, eau, sécurité et accès vérifiés avant la mise en ligne. Le prix affiché est le prix payé. Relogé si l'hôte annule.</p>
             <p><Link to="/garanties" className="underline">Toutes nos garanties</Link></p>
           </div>
           <div className="space-y-2">
-            <p className="font-semibold text-nzoo-dark">Besoin d'aide ?</p>
+            <p className="font-heading font-semibold text-white">Besoin d'aide ?</p>
             {wa ? (
-              <a className="inline-flex items-center gap-2 font-medium text-gold underline" href={wa} target="_blank" rel="noreferrer">
+              <a className="inline-flex items-center gap-2 font-medium text-white underline" href={wa} target="_blank" rel="noreferrer">
                 <MessageCircle className="h-4 w-4" /> Écrivez-nous sur WhatsApp
               </a>
             ) : (
@@ -133,7 +133,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             </p>
           </div>
         </div>
-        <p className="pb-6 text-center text-xs text-primary-400">
+        <p className="border-t border-white/20 py-5 text-center text-xs text-white/70">
           © {new Date().getFullYear()} nzoo-immo · Kinshasa · Photos des annonces de démonstration :{' '}
           <a href="https://www.pexels.com" target="_blank" rel="noreferrer" className="underline">Pexels</a>
         </p>
