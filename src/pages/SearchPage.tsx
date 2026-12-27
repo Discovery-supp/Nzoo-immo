@@ -1,21 +1,23 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { List, Map as MapIcon, SearchX } from 'lucide-react';
-import SearchMap from '../components/SearchMap';
 import SearchBar from '../components/SearchBar';
 import { searchToQuery } from '../lib/search';
 import ListingCard from '../components/ListingCard';
 import { EmptyState, ErrorBox, Spinner } from '../components/ui';
 import { reviewStats, searchListings } from '../lib/api';
 import { nightsBetween } from '../lib/format';
-import { errorMessage, photoUrl } from '../lib/supabase';
+import { errorMessage, photoSrcSet, photoUrl } from '../lib/supabase';
+
+// La carte (Leaflet) ne se télécharge que si on l'affiche
+const SearchMap = lazy(() => import('../components/SearchMap'));
+const isWide = () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
 import type { Listing, ReviewStats, SearchFilters } from '../lib/types';
 
-const BANNER_LOCAL = '/img/logements-villa.jpg';
-const BANNER_FALLBACK = photoUrl('demo/13-0-facade.jpg');
+const BANNER = photoUrl('demo/13-0-facade.jpg', 1280);
 
 export default function SearchPage() {
-  const [bannerSrc, setBannerSrc] = useState(BANNER_LOCAL);
+  const [wide] = useState(isWide);
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const filters: SearchFilters = useMemo(
@@ -54,12 +56,17 @@ export default function SearchPage() {
     <>
     <section
       className="relative overflow-hidden"
-      style={{ backgroundColor: '#182C78', backgroundImage: `url(${bannerSrc})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
+      style={{ backgroundColor: '#182C78' }}
     >
       <img
-        src={bannerSrc}
+        src={BANNER}
+        srcSet={photoSrcSet('demo/13-0-facade.jpg', [640, 960, 1280, 1920])}
+        sizes="100vw"
         alt=""
-        onError={() => bannerSrc !== BANNER_FALLBACK && setBannerSrc(BANNER_FALLBACK)}
+        fetchPriority="high"
+        decoding="async"
+        width={1920}
+        height={640}
         className="absolute inset-0 h-full w-full object-cover"
         style={{ zIndex: 0 }}
       />
@@ -133,7 +140,11 @@ export default function SearchPage() {
               </div>
               <div className={`${mobileView === 'liste' ? 'hidden lg:block' : ''} lg:sticky lg:top-28 lg:self-start`}>
                 <div className="relative isolate z-0 h-[70vh] overflow-hidden rounded-xl border border-nzoo-gray lg:h-[calc(100vh-9rem)]">
-                  <SearchMap listings={rows} activeId={activeId} onActive={setActiveId} query={carry} watch={mobileView} />
+                  {(wide || mobileView === 'carte') && (
+                    <Suspense fallback={<div className="h-full w-full bg-primary-50" />}>
+                      <SearchMap listings={rows} activeId={activeId} onActive={setActiveId} query={carry} watch={mobileView} />
+                    </Suspense>
+                  )}
                 </div>
                 <p className="mt-2 text-xs text-primary-500">Positions approximatives, au quartier. L'adresse exacte s'affiche après la réservation.</p>
               </div>

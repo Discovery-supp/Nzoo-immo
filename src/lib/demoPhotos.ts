@@ -75,5 +75,5 @@ export const DEMO_PHOTO_IDS: Record<string, string> = {
 export const HERO_PHOTO_ID = '12558848';
 
 export function pexelsUrl(id: string, w = 1200) {
-  return `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
+  return `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&fm=webp&w=${w}`;
 }

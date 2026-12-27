@@ -15,7 +15,7 @@ import { Button, ErrorBox, Field, Input, Spinner } from '../components/ui';
 import { getListing, hostFirstName, listingReviews, quote, reviewStats, searchListings, unavailableDays } from '../lib/api';
 import { AMENITIES, CANCELLATION_POLICIES, DEPARTURE_CHECKLIST, PROPERTY_TYPES } from '../lib/constants';
 import { daysAgo, formatUsd, nightsBetween, plural, todayIso } from '../lib/format';
-import { errorMessage, photoUrl } from '../lib/supabase';
+import { errorMessage, photoUrl, photoSrcSet } from '../lib/supabase';
 import type { Listing, Quote, Review, ReviewStats } from '../lib/types';
 
 const AMENITY_ICONS: Record<string, LucideIcon> = {
@@ -96,7 +96,7 @@ function Gallery({ listing }: { listing: Listing }) {
       {/* Mobile : une photo à la fois */}
       <div className="relative overflow-hidden rounded-xl bg-primary-100 sm:hidden">
         <button onClick={() => setOpen(i)} className="block w-full" aria-label="Agrandir la photo">
-          <img src={photoUrl(photos[i].storage_path, 800)} alt={`${listing.title}, photo ${i + 1}`} className="aspect-[4/3] w-full object-cover" />
+          <img src={photoUrl(photos[i].storage_path, 800)} srcSet={photoSrcSet(photos[i].storage_path, [480, 800]) || undefined} sizes="100vw" alt={`${listing.title}, photo ${i + 1}`} loading={i === 0 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'auto'} width={800} height={600} className="aspect-[4/3] w-full object-cover" />
         </button>
         {photos.length > 1 && (
           <>
@@ -114,7 +114,16 @@ function Gallery({ listing }: { listing: Listing }) {
       {/* Ordinateur : grande photo et vignettes */}
       <div className={`relative hidden h-[460px] gap-2 sm:grid ${side.length === 4 ? 'grid-cols-4 grid-rows-2' : side.length ? 'grid-cols-3 grid-rows-2' : 'grid-cols-1'}`}>
         <button onClick={() => setOpen(0)} className={`overflow-hidden bg-primary-100 ${side.length ? 'col-span-2 row-span-2 rounded-l-xl' : 'rounded-xl'}`} aria-label="Voir la photo 1">
-          <img src={photoUrl(photos[0].storage_path)} alt={`${listing.title}, photo 1`} className="h-full w-full object-cover transition duration-300 hover:scale-[1.02]" />
+          <img
+            src={photoUrl(photos[0].storage_path, 1200)}
+            srcSet={photoSrcSet(photos[0].storage_path, [640, 960, 1200]) || undefined}
+            sizes="(min-width: 768px) 50vw, 100vw"
+            alt={`${listing.title}, photo 1`}
+            fetchPriority="high"
+            width={1200}
+            height={900}
+            className="h-full w-full object-cover transition duration-300 hover:scale-[1.02]"
+          />
         </button>
         {side.map((p, k) => (
           <button
@@ -123,7 +132,7 @@ function Gallery({ listing }: { listing: Listing }) {
             className={`overflow-hidden bg-primary-100 ${side.length === 4 ? (k === 1 ? 'rounded-tr-xl' : k === 3 ? 'rounded-br-xl' : '') : side.length === 1 ? 'row-span-2 rounded-r-xl' : k === 0 ? 'rounded-tr-xl' : 'rounded-br-xl'}`}
             aria-label={`Voir la photo ${k + 2}`}
           >
-            <img src={photoUrl(p.storage_path, 640)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-300 hover:scale-[1.03]" />
+            <img src={photoUrl(p.storage_path, 480)} alt="" loading="lazy" decoding="async" width={480} height={360} className="h-full w-full object-cover transition duration-300 hover:scale-[1.03]" />
           </button>
         ))}
         <button

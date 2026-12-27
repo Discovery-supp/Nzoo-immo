@@ -30,6 +30,12 @@ export function photoUrl(path: string, width = 1200): string {
   return supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
 }
 
+/** Plusieurs tailles d'une photo, pour que le téléphone télécharge la plus petite utile. */
+export function photoSrcSet(path: string, widths: number[] = [480, 800, 1200, 1600]): string {
+  if (!path.startsWith('demo/')) return '';
+  return widths.map((w) => `${photoUrl(path, w)} ${w}w`).join(', ');
+}
+
 /** Message lisible à partir d'une erreur Supabase ou JavaScript. */
 export function errorMessage(err: unknown): string {
   if (!err) return 'Erreur inconnue';

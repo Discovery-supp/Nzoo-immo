@@ -4,7 +4,7 @@ import type { Listing, ReviewStats } from '../lib/types';
 import { PROPERTY_TYPES } from '../lib/constants';
 import { formatUsd, plural } from '../lib/format';
 import { allInNightly, estimateTotal } from '../lib/pricing';
-import { photoUrl } from '../lib/supabase';
+import { photoSrcSet, photoUrl } from '../lib/supabase';
 import { useSettings } from '../context/SettingsContext';
 import { Money } from './Money';
 
@@ -36,7 +36,17 @@ export default function ListingCard({
     <Link to={`/logements/${listing.id}${query}`} className="group flex flex-col overflow-hidden rounded-xl bg-surface shadow-soft transition-shadow hover:shadow-medium">
       <div className="aspect-[4/3] overflow-hidden bg-primary-50">
         {cover ? (
-          <img src={photoUrl(cover.storage_path, 640)} alt={listing.title} loading="lazy" className="h-full w-full object-cover" />
+          <img
+            src={photoUrl(cover.storage_path, 640)}
+            srcSet={photoSrcSet(cover.storage_path, [400, 640, 800]) || undefined}
+            sizes="(min-width: 1024px) 300px, (min-width: 640px) 45vw, 92vw"
+            alt={listing.title}
+            loading="lazy"
+            decoding="async"
+            width={640}
+            height={480}
+            className="h-full w-full object-cover"
+          />
         ) : (
           <div className="flex h-full items-center justify-center text-primary-300">
             <Home className="h-10 w-10" />

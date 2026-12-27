@@ -105,7 +105,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         )}
       </header>
 
-      <main className="flex-1">{children}</main>
+      <main className="min-h-[100svh] flex-1">{children}</main>
 
       <footer className="mt-20 bg-gold text-white">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm text-white/85 sm:grid-cols-3">

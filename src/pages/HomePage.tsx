@@ -4,11 +4,10 @@ import SearchBar from '../components/SearchBar';
 import ListingCard from '../components/ListingCard';
 import { Spinner } from '../components/ui';
 import { listingReviews, reviewStats, searchListings } from '../lib/api';
-import { photoUrl } from '../lib/supabase';
+import { photoSrcSet, photoUrl } from '../lib/supabase';
 
 // Photo du bandeau : servie par le site lui-même (téléchargée au build, scripts/fetch-hero.mjs),
 // avec l'adresse Pexels en secours si le fichier manque.
-const HERO_LOCAL = '/img/accueil-salon.jpg';
 const HERO_FALLBACK = photoUrl('demo/00-1-salon.jpg');
 import { useSettings } from '../context/SettingsContext';
 import type { Listing, Review, ReviewStats } from '../lib/types';
@@ -42,7 +41,6 @@ const PROMISES = [
 
 export default function HomePage() {
   const [listings, setListings] = useState<Listing[] | null>(null);
-  const [heroSrc, setHeroSrc] = useState(HERO_LOCAL);
   const [stats, setStats] = useState<Record<string, ReviewStats>>({});
   const { settings } = useSettings();
 
@@ -77,13 +75,17 @@ export default function HomePage() {
     <>
       <section
         className="relative flex min-h-[600px] items-center overflow-hidden sm:min-h-[640px]"
-        style={{ backgroundColor: '#182C78', backgroundImage: `url(${heroSrc})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
+        style={{ backgroundColor: '#182C78' }}
       >
-        {/* Photo en balise img (et aussi en fond de la section, au cas où l'une des deux ne s'afficherait pas) */}
         <img
-          src={heroSrc}
+          src={HERO_FALLBACK}
+          srcSet={photoSrcSet('demo/00-1-salon.jpg', [640, 960, 1280, 1920])}
+          sizes="100vw"
           alt=""
-          onError={() => heroSrc !== HERO_FALLBACK && setHeroSrc(HERO_FALLBACK)}
+          fetchPriority="high"
+          decoding="async"
+          width={1920}
+          height={1080}
           className="absolute inset-0 h-full w-full object-cover"
           style={{ zIndex: 0 }}
         />
@@ -127,7 +129,7 @@ export default function HomePage() {
 
       {reviewCount > 0 && (
         <section className="relative isolate mt-16 overflow-hidden">
-          {bandPhoto && <img src={photoUrl(bandPhoto.storage_path)} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />}
+          {bandPhoto && <img src={photoUrl(bandPhoto.storage_path, 1280)} srcSet={photoSrcSet(bandPhoto.storage_path, [640, 1280, 1920]) || undefined} sizes="100vw" loading="lazy" decoding="async" alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />}
           <div className="absolute inset-0 -z-10 bg-gold/85" />
           <div className="mx-auto grid max-w-5xl items-center gap-8 px-4 py-14 text-white sm:grid-cols-[auto_1fr] sm:gap-14 sm:py-16">
             <div className="text-center sm:text-left">

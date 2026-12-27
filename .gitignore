@@ -47,5 +47,4 @@ temp/
 # test_resend_*.cjs
 
 # Supabase
-.supabase/public/img/accueil-salon.jpg
-public/img/logements-villa.jpg
+.supabase/
