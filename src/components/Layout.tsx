@@ -30,7 +30,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     <>
       <NavItem to="/logements" onClick={close}>Logements</NavItem>
       <NavItem to="/garanties" onClick={close}>Nos garanties</NavItem>
-      {user && <NavItem to="/mes-voyages" onClick={close}>Mes séjours</NavItem>}
+      <NavItem to="/mes-voyages" onClick={close}>{user ? 'Mes séjours' : 'Ma réservation'}</NavItem>
       {profile && (profile.role === 'hote' || profile.role === 'admin') && (
         <NavItem to="/hote" onClick={close}>Espace hôte</NavItem>
       )}

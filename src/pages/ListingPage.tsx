@@ -18,6 +18,7 @@ import { createBooking, getListing, hostFirstName, listingReviews, quote, review
 import { AMENITIES, CANCELLATION_POLICIES, DEPARTURE_CHECKLIST, PROPERTY_TYPES } from '../lib/constants';
 import { daysAgo, formatUsd, nightsBetween, plural, todayIso } from '../lib/format';
 import { errorMessage, photoUrl } from '../lib/supabase';
+import { isValidEmail, normalizePhone, sendEmailCode, translateOtpError, verifyEmailCode } from '../lib/contact';
 import type { Listing, Quote, Review, ReviewStats } from '../lib/types';
 
 const AMENITY_ICONS: Record<string, LucideIcon> = {
@@ -158,6 +159,34 @@ function BookingBox({ listing, stats }: { listing: Listing; stats?: ReviewStats 
   const [busyDays, setBusyDays] = useState<string[]>([]);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  // Réservation sans compte : nom, e-mail et téléphone, puis un code reçu par e-mail
+  const draftKey = `nzoo-resa-${listing.id}`;
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [codeSentTo, setCodeSentTo] = useState('');
+  const [code, setCode] = useState('');
+  const [resendIn, setResendIn] = useState(0);
+
+  // Reprend la saisie après un clic sur le lien de l'e-mail (même navigateur)
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(draftKey);
+      if (!raw) return;
+      const d = JSON.parse(raw) as Record<string, string>;
+      if (d.fullName) setFullName(d.fullName);
+      if (d.email) setEmail(d.email);
+      if (d.phone) setPhone(d.phone);
+      if (d.message) setMessage(d.message);
+    } catch {
+      /* rien à reprendre */
+    }
+  }, [draftKey]);
+
+  useEffect(() => {
+    if (resendIn <= 0) return;
+    const t = setTimeout(() => setResendIn(resendIn - 1), 1000);
+    return () => clearTimeout(t);
+  }, [resendIn]);
 
   useEffect(() => {
     unavailableDays(listing.id, todayIso(), todayIso(180)).then(setBusyDays).catch(() => setBusyDays([]));
@@ -177,37 +206,72 @@ function BookingBox({ listing, stats }: { listing: Listing; stats?: ReviewStats 
     }
   }, [listing.id, checkIn, checkOut, nights, tooShort]);
 
+  const cleanPhone = normalizePhone(phone);
+  const phoneError = phone.trim() !== '' && !cleanPhone;
+  const emailError = email.trim() !== '' && !isValidEmail(email);
+  const behalfPhoneOk = !forSomeone || !!normalizePhone(onBehalfPhone);
+
+  async function requestCode() {
+    if (fullName.trim().length < 2) return setError('Indiquez votre nom.');
+    if (!isValidEmail(email)) return setError('Vérifiez votre adresse e-mail.');
+    if (!cleanPhone) return setError('Vérifiez votre numéro de téléphone (avec +243 ou l\'indicatif de votre pays).');
+    const next = `/logements/${listing.id}?arrivee=${checkIn}&depart=${checkOut}&voyageurs=${guests}#reserver`;
+    sessionStorage.setItem(draftKey, JSON.stringify({ fullName: fullName.trim(), email: email.trim(), phone: cleanPhone, message }));
+    await sendEmailCode(email, next, { full_name: fullName.trim(), phone: cleanPhone });
+    setCodeSentTo(email.trim().toLowerCase());
+    setCode('');
+    setResendIn(60);
+    toast(`Code envoyé à ${email.trim()}`);
+  }
+
   async function book() {
-    if (!user) {
-      navigate(`/connexion?suite=${encodeURIComponent(`/logements/${listing.id}?arrivee=${checkIn}&depart=${checkOut}&voyageurs=${guests}`)}`);
-      return;
-    }
     setSubmitting(true);
     setError('');
     try {
+      if (!user && !codeSentTo) {
+        await requestCode();
+        return;
+      }
+      if (!cleanPhone) throw new Error('Vérifiez votre numéro de téléphone (avec +243 ou l\'indicatif de votre pays).');
+      if (!user) {
+        if (code.replace(/\D/g, '').length < 6) throw new Error('Saisissez le code à 6 chiffres reçu par e-mail.');
+        await verifyEmailCode(codeSentTo, code);
+      }
       const booking = await createBooking({
         listingId: listing.id,
         checkIn,
         checkOut,
         guests,
-        phone,
+        phone: cleanPhone,
         message,
         onBehalfName: forSomeone ? onBehalfName.trim() : '',
-        onBehalfPhone: forSomeone ? onBehalfPhone.trim() : '',
+        onBehalfPhone: forSomeone ? normalizePhone(onBehalfPhone) ?? '' : '',
         company: company.trim(),
         airportPickup: airport,
       });
+      sessionStorage.removeItem(draftKey);
       toast('Dates retenues. Il reste à payer pour confirmer.');
       navigate(`/reservations/${booking.id}`);
     } catch (e) {
-      setError(errorMessage(e));
+      setError(translateOtpError(errorMessage(e)));
     } finally {
       setSubmitting(false);
     }
   }
 
+  async function resend() {
+    setError('');
+    try {
+      await sendEmailCode(codeSentTo, `/logements/${listing.id}?arrivee=${checkIn}&depart=${checkOut}&voyageurs=${guests}#reserver`);
+      setResendIn(60);
+      toast('Nouveau code envoyé.');
+    } catch (e) {
+      setError(translateOtpError(errorMessage(e)));
+    }
+  }
+
   const canBook =
-    nights > 0 && !tooShort && clash.length === 0 && !!q && (!forSomeone || (onBehalfName.trim() !== '' && onBehalfPhone.trim() !== ''));
+    nights > 0 && !tooShort && clash.length === 0 && !!q && (!forSomeone || (onBehalfName.trim() !== '' && behalfPhoneOk));
 
   return (
     <div id="reserver" className="scroll-mt-28 rounded-xl border border-nzoo-gray bg-surface p-6 shadow-medium">
@@ -262,9 +326,27 @@ function BookingBox({ listing, stats }: { listing: Listing; stats?: ReviewStats 
 
       {canBook && (
         <div className="mt-4 space-y-3">
-          <Field label="Votre numéro mobile money" hint="Pour le paiement et pour que l'hôte vous joigne">
-            <Input type="tel" placeholder="+243 8x xxx xxxx" value={phone} onChange={(e) => setPhone(e.target.value)} />
+          {!user && (
+            <div className="rounded-xl bg-primary-50 p-3">
+              <p className="font-heading text-sm font-semibold">Vos coordonnées</p>
+              <p className="mt-0.5 text-xs text-primary-600">
+                Pas de compte ni de mot de passe à créer : nous vous envoyons un code par e-mail pour confirmer que l'adresse est bien la vôtre.
+              </p>
+              <div className="mt-3 grid gap-3">
+                <Field label="Prénom et nom">
+                  <Input autoComplete="name" value={fullName} disabled={!!codeSentTo} onChange={(e) => setFullName(e.target.value)} />
+                </Field>
+                <Field label="E-mail" hint="Votre code, puis le lien de votre réservation, arrivent ici">
+                  <Input type="email" autoComplete="email" inputMode="email" value={email} disabled={!!codeSentTo} onChange={(e) => setEmail(e.target.value)} placeholder="nom@exemple.com" />
+                </Field>
+                {emailError && <p className="-mt-2 text-xs text-red-600">Cette adresse e-mail n'a pas l'air complète.</p>}
+              </div>
+            </div>
+          )}
+          <Field label="Votre téléphone (mobile money ou WhatsApp)" hint="Pour le paiement et pour que l'hôte vous joigne">
+            <Input type="tel" autoComplete="tel" inputMode="tel" placeholder="+243 812 345 678" value={phone} onChange={(e) => setPhone(e.target.value)} onBlur={() => cleanPhone && setPhone(cleanPhone)} />
           </Field>
+          {phoneError && <p className="-mt-2 text-xs text-red-600">Ce numéro n'est pas valide. En RDC : 08x ou 09x, ou +243 suivi de 9 chiffres. À l'étranger : indicatif du pays (+33, +32…).</p>}
           <Field label="Message à l'hôte (facultatif)">
             <Textarea className="min-h-[70px]" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Heure d'arrivée, motif du séjour…" />
           </Field>
@@ -276,8 +358,9 @@ function BookingBox({ listing, stats }: { listing: Listing; stats?: ReviewStats 
             <div className="grid gap-3 rounded-xl bg-primary-50 p-3">
               <Field label="Nom de la personne qui séjourne"><Input value={onBehalfName} onChange={(e) => setOnBehalfName(e.target.value)} /></Field>
               <Field label="Son téléphone à Kinshasa" hint="L'hôte et notre équipe la contacteront pour l'arrivée">
-                <Input type="tel" value={onBehalfPhone} onChange={(e) => setOnBehalfPhone(e.target.value)} placeholder="+243 …" />
+                <Input type="tel" inputMode="tel" value={onBehalfPhone} onChange={(e) => setOnBehalfPhone(e.target.value)} placeholder="+243 812 345 678" />
               </Field>
+              {onBehalfPhone.trim() !== '' && !behalfPhoneOk && <p className="-mt-2 text-xs text-red-600">Ce numéro n'est pas valide.</p>}
             </div>
           )}
           <label className="flex cursor-pointer items-start gap-2 text-sm">
@@ -300,11 +383,48 @@ function BookingBox({ listing, stats }: { listing: Listing; stats?: ReviewStats 
         </div>
       )}
 
+      {!user && codeSentTo && canBook && (
+        <div className="mt-4 rounded-xl border border-gold/40 bg-surface p-3">
+          <Field label={`Code reçu à ${codeSentTo}`} hint="6 chiffres. Regardez aussi dans les courriers indésirables.">
+            <Input
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={8}
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+              className="tracking-[0.4em] text-lg"
+              placeholder="••••••"
+            />
+          </Field>
+          <p className="mt-1 text-xs text-primary-500">Vous pouvez aussi cliquer sur le lien de l'e-mail, sur ce même appareil.</p>
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            <button type="button" className="underline disabled:no-underline disabled:opacity-50" disabled={resendIn > 0} onClick={resend}>
+              {resendIn > 0 ? `Renvoyer le code (${resendIn} s)` : 'Renvoyer le code'}
+            </button>
+            <button type="button" className="underline" onClick={() => { setCodeSentTo(''); setCode(''); }}>Changer d'e-mail</button>
+          </div>
+        </div>
+      )}
+
       {error && <div className="mt-3"><ErrorBox>{error}</ErrorBox></div>}
 
-      <Button variant="accent" className="mt-5 w-full py-3 text-base" disabled={!canBook} loading={submitting} onClick={book}>
-        {user ? 'Réserver et payer' : 'Se connecter pour réserver'}
+      <Button
+        variant="accent"
+        className="mt-5 w-full py-3 text-base"
+        disabled={!canBook || phoneError || (!user && emailError)}
+        loading={submitting}
+        onClick={book}
+      >
+        {user ? 'Réserver et payer' : codeSentTo ? 'Valider le code et réserver' : 'Recevoir mon code'}
       </Button>
+      {!user && (
+        <p className="mt-2 text-center text-xs text-primary-500">
+          Déjà venu chez nous ?{' '}
+          <Link className="underline" to={`/connexion?suite=${encodeURIComponent(`/logements/${listing.id}?arrivee=${checkIn}&depart=${checkOut}&voyageurs=${guests}`)}`}>
+            Se connecter
+          </Link>
+        </p>
+      )}
       <p className="mt-2 text-center text-xs text-primary-500">
         Les dates sont gardées {settings.payment_hold_minutes} minutes le temps de payer, par mobile money ou par carte.
       </p>
