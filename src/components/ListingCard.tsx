@@ -24,6 +24,8 @@ export default function ListingCard({
   const reliablePower = listing.snel_hours_per_day === 24 || listing.has_generator || listing.has_solar;
   const stay = nights && nights >= listing.min_nights ? nights : 0;
 
+  const isDemo = listing.title.startsWith('(Démo)');
+  const displayTitle = isDemo ? listing.title.replace(/^\(Démo\)\s*/, '') : listing.title;
   const details = [
     `${listing.max_guests} pers.`,
     reliablePower ? 'courant assuré' : null,
@@ -43,7 +45,7 @@ export default function ListingCard({
       </div>
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="line-clamp-2 text-[22px] leading-snug">{listing.title}</h3>
+          <h3 className="line-clamp-2 text-[22px] leading-snug">{displayTitle}</h3>
           {stats && stats.review_count > 0 && (
             <span className="mt-1 inline-flex shrink-0 items-center gap-1 text-sm">
               <Star className="h-3.5 w-3.5 fill-gold-light text-gold-light" /> {stats.avg_rating.toFixed(1)}
@@ -52,6 +54,7 @@ export default function ListingCard({
           )}
         </div>
         <p className="mt-1 text-sm text-primary-500">
+          {isDemo && <span className="mr-1.5 rounded bg-primary-50 px-1.5 py-0.5 text-xs font-medium text-primary-600">Démo</span>}
           {PROPERTY_TYPES[listing.property_type]} à {listing.commune}
           {listing.quartier && listing.quartier !== listing.commune ? `, ${listing.quartier}` : ''} · {details}
         </p>

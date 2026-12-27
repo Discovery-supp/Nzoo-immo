@@ -73,10 +73,10 @@ export default function HomePage() {
     <>
       <section className="relative isolate overflow-hidden">
         {heroPhoto && <img src={photoUrl(heroPhoto.storage_path)} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />}
-        <div className="absolute inset-0 -z-10 bg-night/70" />
+        <div className="absolute inset-0 -z-10 bg-night/55" />
         <div className="mx-auto max-w-5xl px-4 pb-14 pt-16 text-center sm:pb-20 sm:pt-24">
           <h1 className="text-[40px] leading-[1.05] sm:text-[64px]">Logements meublés à Kinshasa</h1>
-          <p className="mx-auto mt-4 max-w-xl text-[17px] text-primary-700">
+          <p className="mx-auto mt-4 max-w-xl text-[17px] font-medium text-primary-800">
             Appartements, studios et villas à la nuit, visités par notre équipe avant d'être mis en ligne.
           </p>
           <div className="mx-auto mt-10 max-w-4xl">
@@ -117,7 +117,7 @@ export default function HomePage() {
           <div className="absolute inset-0 -z-10 bg-[#2B2620]/70" />
           <div className="mx-auto grid max-w-5xl items-center gap-8 px-4 py-14 text-white sm:grid-cols-[auto_1fr] sm:gap-14 sm:py-16">
             <div className="text-center sm:text-left">
-              <p className="font-heading text-7xl font-semibold leading-none">{average.toFixed(1).replace('.', ',')}</p>
+              <p className="font-sans text-7xl font-semibold leading-none">{average.toFixed(1).replace('.', ',')}</p>
               <p className="mt-2 text-sm text-white/85">sur 5, {reviewCount} avis de voyageurs</p>
             </div>
             {quote && (
