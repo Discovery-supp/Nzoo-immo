@@ -20,6 +20,7 @@
   /* Cormorant a un petit œil : on l'agrandit pour rester lisible aux petites tailles */
   .font-heading, h1, h2, h3, h4 {
     font-size-adjust: 0.47;
+    font-variant-numeric: lining-nums;
   }
   ::selection {
     background: #8C6428;
