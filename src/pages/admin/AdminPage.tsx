@@ -63,7 +63,7 @@ function ReviewCard({ listing, onDone }: { listing: Listing; onDone: () => void 
       <div className="flex gap-4">
         <div className="h-20 w-28 shrink-0 overflow-hidden rounded-xl bg-primary-50">
           {listing.listing_photos?.[0] ? (
-            <img src={photoUrl(listing.listing_photos[0].storage_path)} alt="" className="h-full w-full object-cover" />
+            <img src={photoUrl(listing.listing_photos[0].storage_path, 320)} alt="" className="h-full w-full object-cover" />
           ) : (
             <div className="flex h-full items-center justify-center text-primary-300"><Home className="h-6 w-6" /></div>
           )}

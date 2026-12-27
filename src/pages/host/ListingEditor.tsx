@@ -395,7 +395,7 @@ export default function ListingEditor() {
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {photos.map((p, i) => (
                   <div key={p.id} className="group relative overflow-hidden rounded-xl">
-                    <img src={photoUrl(p.storage_path)} alt="" className="aspect-[4/3] w-full object-cover" />
+                    <img src={photoUrl(p.storage_path, 480)} alt="" className="aspect-[4/3] w-full object-cover" />
                     {i === 0 && <span className="absolute left-2 top-2 rounded-full bg-surface/90 px-2 py-0.5 text-xs font-semibold">Couverture</span>}
                     <button onClick={() => dropPhoto(p)} className="absolute right-2 top-2 rounded-full bg-surface/90 p-1.5 text-red-600 shadow" aria-label="Retirer la photo">
                       <Trash2 className="h-4 w-4" />

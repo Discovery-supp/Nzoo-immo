@@ -80,7 +80,7 @@ export default function SearchMap({
           >
             <Popup minWidth={220} maxWidth={240}>
               <Link to={`/logements/${l.id}${query}`} className="block text-nzoo-dark no-underline">
-                {cover && <img src={photoUrl(cover.storage_path)} alt="" className="mb-2 h-28 w-full rounded-md object-cover" />}
+                {cover && <img src={photoUrl(cover.storage_path, 480)} alt="" className="mb-2 h-28 w-full rounded-md object-cover" />}
                 <span className="block font-heading text-sm font-semibold leading-snug">{title}</span>
                 <span className="block text-xs text-primary-600">{l.commune}{l.quartier ? `, ${l.quartier}` : ''} · position approximative</span>
                 <span className="mt-1 block text-sm"><b>{formatUsd(price)}</b> par nuit, ménage compris</span>

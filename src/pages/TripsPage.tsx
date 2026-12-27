@@ -37,7 +37,7 @@ export default function TripsPage() {
             <Link key={b.id} to={`/reservations/${b.id}`} className="flex gap-4 rounded-2xl bg-surface p-3 shadow-soft hover:shadow-medium">
               <div className="h-20 w-28 shrink-0 overflow-hidden rounded-xl bg-primary-50">
                 {cover ? (
-                  <img src={photoUrl(cover.storage_path)} alt="" className="h-full w-full object-cover" />
+                  <img src={photoUrl(cover.storage_path, 480)} alt="" className="h-full w-full object-cover" />
                 ) : (
                   <div className="flex h-full items-center justify-center text-primary-300"><Home className="h-6 w-6" /></div>
                 )}

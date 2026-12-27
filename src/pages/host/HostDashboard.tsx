@@ -121,7 +121,7 @@ export default function HostDashboard() {
                   return (
                     <div key={l.id} className="flex gap-4 rounded-2xl bg-surface p-3 shadow-soft">
                       <div className="h-20 w-28 shrink-0 overflow-hidden rounded-xl bg-primary-50">
-                        {cover ? <img src={photoUrl(cover.storage_path)} alt="" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-primary-300"><Home className="h-6 w-6" /></div>}
+                        {cover ? <img src={photoUrl(cover.storage_path, 320)} alt="" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-primary-300"><Home className="h-6 w-6" /></div>}
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center justify-between gap-2">

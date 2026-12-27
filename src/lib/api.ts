@@ -248,7 +248,31 @@ export async function deleteListing(id: string): Promise<void> {
   if (error) throw error;
 }
 
-export async function uploadPhoto(userId: string, listingId: string, file: File, position: number): Promise<ListingPhoto> {
+/**
+ * Réduit une photo de téléphone (souvent 3 à 6 Mo) à 1600 px de large en JPEG,
+ * pour que les pages restent légères sur le réseau mobile. Garde le fichier
+ * d'origine s'il est déjà petit ou si le navigateur ne sait pas le lire.
+ */
+async function shrinkPhoto(file: File, maxSide = 1600, quality = 0.82): Promise<File> {
+  if (!file.type.startsWith('image/') || file.type === 'image/gif' || file.size < 400_000) return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/jpeg', quality));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+  } catch {
+    return file;
+  }
+}
+
+export async function uploadPhoto(userId: string, listingId: string, original: File, position: number): Promise<ListingPhoto> {
+  const file = await shrinkPhoto(original);
   const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
   const path = `${userId}/${listingId}/${crypto.randomUUID()}.${ext}`;
   const { error: upErr } = await supabase.storage.from('listing-photos').upload(path, file, {

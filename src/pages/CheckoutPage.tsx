@@ -494,7 +494,7 @@ export default function CheckoutPage() {
           <div className="space-y-4 rounded-xl border border-nzoo-gray bg-surface p-5 lg:sticky lg:top-28">
             <div className="flex gap-4">
               {cover ? (
-                <img src={photoUrl(cover.storage_path)} alt="" className="h-24 w-24 shrink-0 rounded-lg object-cover" />
+                <img src={photoUrl(cover.storage_path, 240)} alt="" className="h-24 w-24 shrink-0 rounded-lg object-cover" />
               ) : (
                 <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-lg bg-primary-50"><Home className="h-6 w-6 text-primary-300" /></div>
               )}

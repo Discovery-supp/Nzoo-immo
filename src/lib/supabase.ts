@@ -20,11 +20,12 @@ export const supabase = createClient(url || 'https://non-configure.invalid', ano
 
 export const PHOTO_BUCKET = 'listing-photos';
 
-export function photoUrl(path: string): string {
+/** width : largeur voulue pour les photos de démonstration (vignettes plus légères sur réseau mobile). */
+export function photoUrl(path: string, width = 1200): string {
   // Annonces de démonstration : photos d'illustration Pexels (voir docs/photos-demo.md)
   if (path.startsWith('demo/')) {
     const id = DEMO_PHOTO_IDS[path];
-    if (id) return pexelsUrl(id);
+    if (id) return pexelsUrl(id, width);
   }
   return supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
 }

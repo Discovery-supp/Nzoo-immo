@@ -36,7 +36,7 @@ export default function ListingCard({
     <Link to={`/logements/${listing.id}${query}`} className="group flex flex-col overflow-hidden rounded-xl bg-surface shadow-soft transition-shadow hover:shadow-medium">
       <div className="aspect-[4/3] overflow-hidden bg-primary-50">
         {cover ? (
-          <img src={photoUrl(cover.storage_path)} alt={listing.title} loading="lazy" className="h-full w-full object-cover" />
+          <img src={photoUrl(cover.storage_path, 640)} alt={listing.title} loading="lazy" className="h-full w-full object-cover" />
         ) : (
           <div className="flex h-full items-center justify-center text-primary-300">
             <Home className="h-10 w-10" />

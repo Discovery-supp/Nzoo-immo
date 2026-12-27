@@ -96,7 +96,7 @@ function Gallery({ listing }: { listing: Listing }) {
       {/* Mobile : une photo à la fois */}
       <div className="relative overflow-hidden rounded-xl bg-primary-100 sm:hidden">
         <button onClick={() => setOpen(i)} className="block w-full" aria-label="Agrandir la photo">
-          <img src={photoUrl(photos[i].storage_path)} alt={`${listing.title}, photo ${i + 1}`} className="aspect-[4/3] w-full object-cover" />
+          <img src={photoUrl(photos[i].storage_path, 800)} alt={`${listing.title}, photo ${i + 1}`} className="aspect-[4/3] w-full object-cover" />
         </button>
         {photos.length > 1 && (
           <>
@@ -123,7 +123,7 @@ function Gallery({ listing }: { listing: Listing }) {
             className={`overflow-hidden bg-primary-100 ${side.length === 4 ? (k === 1 ? 'rounded-tr-xl' : k === 3 ? 'rounded-br-xl' : '') : side.length === 1 ? 'row-span-2 rounded-r-xl' : k === 0 ? 'rounded-tr-xl' : 'rounded-br-xl'}`}
             aria-label={`Voir la photo ${k + 2}`}
           >
-            <img src={photoUrl(p.storage_path)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-300 hover:scale-[1.03]" />
+            <img src={photoUrl(p.storage_path, 640)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-300 hover:scale-[1.03]" />
           </button>
         ))}
         <button
