@@ -16,7 +16,48 @@ export interface Profile {
   payout_check_needed?: boolean;
   payout_changed_at?: string | null;
   payout_previous?: string;
+  banned_at?: string | null;
+  ban_reason?: string;
   created_at: string;
+}
+
+export interface HostOverview {
+  id: string;
+  full_name: string;
+  phone: string | null;
+  email: string | null;
+  created_at: string;
+  last_sign_in_at: string | null;
+  listings_total: number;
+  listings_published: number;
+  last_listing_update: string | null;
+  last_booking_at: string | null;
+  bookings_paid: number;
+  paid_total_usd: number;
+  payout_done_usd: number;
+  payout_due_usd: number;
+  last_payout_at: string | null;
+  banned_at: string | null;
+  ban_reason: string;
+  last_reminder_at: string | null;
+}
+
+export interface HostMoneyRow {
+  booking_id: string;
+  listing_title: string;
+  check_in: string;
+  check_out: string;
+  booking_status: string;
+  total_usd: number;
+  host_payout_usd: number;
+  payout_status: 'a_verser' | 'verse' | 'annule';
+  paid_out_at: string | null;
+  payout_reference: string | null;
+  payment_amount: number | null;
+  payment_currency: string | null;
+  payment_status: string | null;
+  payment_at: string | null;
+  confirmed_at: string | null;
 }
 
 export interface AppSettings {
@@ -195,7 +236,8 @@ export type IncidentKind =
   | 'securite'
   | 'proprete'
   | 'degats'
-  | 'autre';
+  | 'autre'
+  | 'hote_banni';
 
 export interface Incident {
   id: string;

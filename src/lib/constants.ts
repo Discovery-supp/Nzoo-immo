@@ -103,6 +103,7 @@ export const INCIDENT_KINDS: Record<IncidentKind, string> = {
   degats: 'Dégâts constatés',
   hote_annule: 'Annulation par l\'hôte',
   autre: 'Autre problème',
+  hote_banni: 'Hôte banni : réservation à reloger',
 };
 
 export const PAYOUT_METHODS: Record<PayoutMethod, string> = {

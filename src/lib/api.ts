@@ -1,5 +1,7 @@
 import { supabase } from './supabase';
 import type {
+  HostMoneyRow,
+  HostOverview,
   AppSettings,
   Booking,
   BookingMessage,
@@ -637,5 +639,35 @@ export async function adminConfirmPayoutNumber(hostId: string): Promise<void> {
 
 export async function adminSetIdentityVerified(userId: string, verified: boolean): Promise<void> {
   const { error } = await supabase.rpc('admin_set_identity_verified', { p_user_id: userId, p_verified: verified });
+  if (error) throw error;
+}
+
+// ------------------------------------------------------------ Hôtes (équipe)
+
+export async function adminHostOverview(): Promise<HostOverview[]> {
+  const { data, error } = await supabase.rpc('admin_host_overview');
+  if (error) throw error;
+  return (data ?? []) as HostOverview[];
+}
+
+export async function adminHostMoney(hostId: string): Promise<HostMoneyRow[]> {
+  const { data, error } = await supabase.rpc('admin_host_money', { p_host_id: hostId });
+  if (error) throw error;
+  return (data ?? []) as HostMoneyRow[];
+}
+
+export async function adminRemindHost(hostId: string, note: string): Promise<void> {
+  const { error } = await supabase.rpc('admin_remind_host', { p_host_id: hostId, p_note: note });
+  if (error) throw error;
+}
+
+export async function adminBanHost(hostId: string, reason: string): Promise<number> {
+  const { data, error } = await supabase.rpc('admin_ban_host', { p_host_id: hostId, p_reason: reason });
+  if (error) throw error;
+  return Number(data ?? 0);
+}
+
+export async function adminUnbanHost(hostId: string): Promise<void> {
+  const { error } = await supabase.rpc('admin_unban_host', { p_host_id: hostId });
   if (error) throw error;
 }

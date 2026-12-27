@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ClipboardCheck, Eye, Home, LifeBuoy, Wallet, Undo2, UserCheck, Settings } from 'lucide-react';
 import RealityCard from '../../components/RealityCard';
+import HostsTab from './HostsTab';
 import { Badge, Button, EmptyState, ErrorBox, Field, Input, PageTitle, Spinner, Textarea } from '../../components/ui';
 import { useSettings } from '../../context/SettingsContext';
 import { useToast } from '../../context/ToastContext';
@@ -526,6 +527,7 @@ const TABS = [
   { key: 'resas', label: 'Réservations' },
   { key: 'incidents', label: 'Incidents' },
   { key: 'argent', label: 'Versements et remboursements' },
+  { key: 'hotes', label: 'Hôtes' },
   { key: 'gens', label: 'Identités' },
   { key: 'reglages', label: 'Réglages' },
 ] as const;
@@ -547,6 +549,7 @@ export default function AdminPage() {
       {tab === 'resas' && <BookingsTab />}
       {tab === 'incidents' && <IncidentsTab />}
       {tab === 'argent' && <MoneyTab />}
+      {tab === 'hotes' && <HostsTab />}
       {tab === 'gens' && <PeopleTab />}
       {tab === 'reglages' && <SettingsTab />}
     </div>

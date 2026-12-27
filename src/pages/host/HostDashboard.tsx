@@ -76,6 +76,11 @@ export default function HostDashboard() {
           </Link>
         }
       />
+      {profile?.banned_at && (
+        <div className="mb-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          Votre compte hôte est suspendu par l'équipe nzoo-immo : vos logements ne sont plus proposés aux voyageurs et ne peuvent plus être modifiés. Contactez le support pour en parler.
+        </div>
+      )}
       {error && <ErrorBox>{error}</ErrorBox>}
       {!error && listings === null && <Spinner />}
       {listings && listings.length > 0 && profile && !hasPayout(profile) && (

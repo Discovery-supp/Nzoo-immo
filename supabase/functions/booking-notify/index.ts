@@ -111,6 +111,31 @@ async function payoutChanged(db: Db, hostId: string): Promise<Response> {
   return await sendAll(mails, `versement_change ${String(host.id).slice(0, 8)}`);
 }
 
+async function remindHost(db: Db, hostId: string, note: string): Promise<Response> {
+  const { data: host } = await db.from('profiles').select('id, full_name').eq('id', hostId).single();
+  if (!host) return json({ skipped: true });
+  const email = (await db.auth.admin.getUserById(host.id)).data.user?.email;
+  if (!email) return json({ skipped: true, reason: 'pas d\'e-mail' });
+  const site = (Deno.env.get('SITE_URL') ?? 'https://nzoo-immo.pages.dev').replace(/\/$/, '');
+  const { data: listings } = await db.from('listings').select('status').eq('host_id', host.id);
+  const drafts = (listings ?? []).filter((l) => l.status === 'brouillon').length;
+  const live = (listings ?? []).filter((l) => l.status === 'publie').length;
+  const { data: settings } = await db.from('app_settings').select('support_whatsapp').eq('id', true).maybeSingle();
+  const whatsapp = String(settings?.support_whatsapp ?? '').replace(/\D/g, '');
+  const tips = [
+    live ? 'Vérifiez que votre calendrier est à jour, pour ne recevoir que des réservations possibles.' : null,
+    live ? 'Relisez vos prix de la saison : un prix juste fait remonter votre logement dans la recherche.' : null,
+    drafts ? `Vous avez ${drafts} logement${drafts > 1 ? 's' : ''} en brouillon : envoyez-le pour la visite de notre équipe.` : null,
+    !live && !drafts ? 'Ajoutez votre premier logement : notre équipe le visite avant de le mettre en ligne.' : null,
+  ].filter(Boolean) as string[];
+  const html = layout(`Bonjour ${host.full_name || ''}`.trim(),
+    p("Nous n'avons pas vu d'activité sur votre compte hôte nzoo-immo depuis un moment. Des voyageurs cherchent des logements à Kinshasa en ce moment.") +
+    (note.trim() ? p(esc(note.trim())) : '') +
+    `<ul style="margin:0 0 10px;padding-left:20px;line-height:1.5">${tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`,
+    { label: 'Ouvrir mon espace hôte', url: `${site}/hote` }, whatsapp);
+  return await sendAll([{ to: [email], subject: 'Votre espace hôte nzoo-immo vous attend', html }], `relance_hote ${String(host.id).slice(0, 8)}`);
+}
+
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'Méthode non autorisée' }, 405);
   const db = adminClient();
@@ -120,7 +145,13 @@ Deno.serve(async (req) => {
   if (allowed !== true) return json({ error: 'Non autorisé' }, 401);
 
   try {
-    const { booking_id, event, host_id } = await req.json().catch(() => ({}));
+    const { booking_id, event, host_id, note } = await req.json().catch(() => ({}));
+
+    // L'équipe relance un hôte inactif (seulement quand un admin clique)
+    if (event === 'relance_hote') {
+      if (typeof host_id !== 'string') return json({ error: 'Demande incomplète' }, 400);
+      return await remindHost(db, host_id, typeof note === 'string' ? note.slice(0, 600) : '');
+    }
 
     // Un hôte a changé son numéro de versement : alerte à l'équipe et à l'hôte
     if (event === 'versement_change') {
