@@ -31,8 +31,15 @@ function AuthCard({ title, children, footer }: { title: string; children: ReactN
   );
 }
 
+// Le bouton Google ne s'affiche que si la connexion Google est activée dans Supabase
+// (Authentication > Sign In / Providers > Google) et que VITE_GOOGLE_AUTH=1 est défini au build.
+const GOOGLE_ENABLED = import.meta.env.VITE_GOOGLE_AUTH === '1';
+
 function GoogleButton({ next }: { next: string }) {
+  if (!GOOGLE_ENABLED) return null;
   return (
+    <>
+    <div className="my-5 flex items-center gap-3 text-xs text-primary-400"><span className="h-px flex-1 bg-nzoo-gray" /> ou <span className="h-px flex-1 bg-nzoo-gray" /></div>
     <Button
       variant="outline"
       className="w-full"
@@ -46,6 +53,7 @@ function GoogleButton({ next }: { next: string }) {
     >
       Continuer avec Google
     </Button>
+    </>
   );
 }
 
@@ -83,7 +91,6 @@ export function LoginPage() {
         <Button type="submit" className="w-full" loading={busy}>Se connecter</Button>
         <div className="text-right text-sm"><Link to="/mot-de-passe-oublie" className="text-primary-500 underline">Mot de passe oublié ?</Link></div>
       </form>
-      <div className="my-5 flex items-center gap-3 text-xs text-primary-400"><span className="h-px flex-1 bg-nzoo-gray" /> ou <span className="h-px flex-1 bg-nzoo-gray" /></div>
       <GoogleButton next={next} />
     </AuthCard>
   );
@@ -144,7 +151,6 @@ export function SignupPage() {
         {error && <ErrorBox>{error}</ErrorBox>}
         <Button type="submit" className="w-full" loading={busy}>Créer mon compte</Button>
       </form>
-      <div className="my-5 flex items-center gap-3 text-xs text-primary-400"><span className="h-px flex-1 bg-nzoo-gray" /> ou <span className="h-px flex-1 bg-nzoo-gray" /></div>
       <GoogleButton next={next} />
     </AuthCard>
   );
