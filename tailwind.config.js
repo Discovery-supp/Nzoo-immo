@@ -7,17 +7,17 @@ export default {
       colors: {
         // Palette de couleurs personnalisée Nzoo Immo
         primary: {
-          // Thème sobre : gris chauds, encre, un seul vert pour les actions
-          50: '#F2F1EC',
-          100: '#E7E5DF',
-          200: '#D6D3CB',
-          300: '#A8A49B',
-          400: '#77736B',
-          500: '#5E5A53',
-          600: '#4A4741',
-          700: '#38352F',
-          800: '#2A2824',
-          900: '#1F2328',
+          // Thème « hôtel » : beige, blanc cassé, doré
+          50: '#EFE8DC',
+          100: '#E5DCCC',
+          200: '#D6CBB7',
+          300: '#ADA190',
+          400: '#7E7466',
+          500: '#625A4F',
+          600: '#4E473E',
+          700: '#3B352E',
+          800: '#2F2A24',
+          900: '#2B2620',
         },
         secondary: {
           50: '#fafafa',
@@ -44,30 +44,30 @@ export default {
           900: '#202124',
         },
         // Couleurs spécifiques du projet
-        'nzoo-dark': '#1F2328',    // Encre : texte principal
+        'nzoo-dark': '#2B2620',    // Encre chaude : texte principal
         'nzoo-white': '#FFFFFF',   // Blanc pur
-        'nzoo-gray': '#E2DFD8',    // Lignes
+        'nzoo-gray': '#E5DCCC',    // Lignes
         'nzoo-black': '#000000',   // Noir pur
         
         // Variations pour les états
-        'nzoo-dark-light': '#33383E',
-        'nzoo-dark-lighter': '#4A4741',
-        'nzoo-gray-dark': '#D6D3CB',
-        'nzoo-gray-darker': '#C9C5BC',
+        'nzoo-dark-light': '#3B352E',
+        'nzoo-dark-lighter': '#4E473E',
+        'nzoo-gray-dark': '#D6CBB7',
+        'nzoo-gray-darker': '#D0C4AF',
         // Accent chaud pour les actions (réserver, payer)
         'nzoo-sun': '#E39A2D',
         'nzoo-sun-dark': '#C98219',
-        // Sobre
-        night: '#FAFAF7',      // fond de page et texte des boutons
-        surface: { DEFAULT: '#FFFFFF', 2: '#F2F1EC', 3: '#F2F1EC' },
-        gold: { DEFAULT: '#2F5D50', dark: '#244A40' },   // vert sobre : actions et liens
-        kin: { green: '#2F5D50', sand: '#F2F1EC', clay: '#2F5D50' },
+        // Hôtel
+        night: '#F7F3EC',      // fond de page et texte clair des boutons
+        surface: { DEFAULT: '#FFFFFF', 2: '#EFE8DC', 3: '#EFE8DC' },
+        gold: { DEFAULT: '#8C6428', dark: '#74521F', light: '#C9A46A' },   // doré : actions
+        kin: { green: '#8C6428', sand: '#EFE8DC', clay: '#8C6428' },
       },
       fontFamily: {
         'sans': ['"Source Sans 3"', 'system-ui', 'sans-serif'],
         'poppins': ['"Source Sans 3"', 'sans-serif'],
-        'montserrat': ['"Source Serif 4"', 'Georgia', 'serif'],
-        'heading': ['"Source Serif 4"', 'Georgia', 'serif'],
+        'montserrat': ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        'heading': ['"Cormorant Garamond"', 'Georgia', 'serif'],
         'body': ['"Source Sans 3"', 'sans-serif'],
       },
       fontSize: {
@@ -128,18 +128,17 @@ export default {
         '128': '32rem',
       },
       borderRadius: {
-        'xl': '0.5rem',
-        '2xl': '0.5rem',
-        '3xl': '0.625rem',
-        '4xl': '0.75rem',
+        'xl': '0.625rem',
+        '2xl': '0.75rem',
+        '3xl': '1rem',
+        '4xl': '1.25rem',
       },
       boxShadow: {
-        // Pas d'ombres décoratives : un simple filet
-        'soft': '0 0 0 1px #E2DFD8',
-        'medium': '0 0 0 1px #E2DFD8',
-        'strong': '0 0 0 1px #D6D3CB',
-        'nzoo': '0 0 0 1px #E2DFD8',
-        'nzoo-hover': '0 0 0 1px #C9C5BC',
+        'soft': '0 1px 2px rgba(43, 38, 32, 0.05), 0 4px 14px rgba(43, 38, 32, 0.06)',
+        'medium': '0 1px 2px rgba(43, 38, 32, 0.06), 0 8px 24px rgba(43, 38, 32, 0.08)',
+        'strong': '0 2px 4px rgba(43, 38, 32, 0.06), 0 12px 32px rgba(43, 38, 32, 0.12)',
+        'nzoo': '0 4px 14px rgba(43, 38, 32, 0.08)',
+        'nzoo-hover': '0 8px 24px rgba(43, 38, 32, 0.12)',
       },
       backdropBlur: {
         'xs': '2px',

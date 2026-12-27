@@ -19,14 +19,14 @@ export default function SearchBar({ initial, compact = false }: { initial?: Part
     navigate(`/logements${searchToQuery(v)}`);
   }
 
-  const cell = 'flex flex-col px-3 py-1.5 text-left';
-  const label = 'text-[13px] font-semibold text-primary-600';
-  const input = 'bg-transparent text-[15px] text-nzoo-dark outline-none';
+  const cell = 'flex flex-col gap-1.5 text-left';
+  const label = 'text-sm font-medium text-primary-700';
+  const input = 'h-11 w-full rounded-md border border-nzoo-gray-darker bg-white px-3 text-[15px] text-nzoo-dark outline-none focus:border-gold';
 
   return (
     <form
       onSubmit={submit}
-      className={`grid w-full gap-1 rounded-md border border-nzoo-gray-darker bg-surface ${compact ? 'p-1' : 'p-1.5'} sm:grid-cols-[1.3fr_1fr_1fr_0.8fr_auto] sm:items-center sm:gap-0 sm:divide-x sm:divide-nzoo-gray`}
+      className={`grid w-full gap-3 rounded-xl border border-white/60 bg-surface/90 shadow-medium sm:grid-cols-[1.3fr_1fr_1fr_0.7fr_auto] sm:items-end ${compact ? 'p-3' : 'p-4 sm:p-5'}`}
     >
       <label className={cell}>
         <span className={label}>Commune</span>
@@ -68,12 +68,12 @@ export default function SearchBar({ initial, compact = false }: { initial?: Part
           onChange={(e) => setV({ ...v, guests: Math.max(1, Number(e.target.value) || 1) })}
         />
       </label>
-      <div className="p-1">
+      <div>
         <button
           type="submit"
-          className="flex w-full items-center justify-center gap-2 rounded bg-gold px-5 py-3 text-[15px] font-semibold text-night hover:bg-gold-dark"
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-gold px-5 text-[15px] font-semibold text-white hover:bg-gold-dark"
         >
-          <Search className="h-4 w-4" /> Rechercher
+          <Search className="h-4 w-4" /> Voir les disponibilités
         </button>
       </div>
     </form>

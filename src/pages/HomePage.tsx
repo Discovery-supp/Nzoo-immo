@@ -3,9 +3,10 @@ import { Link } from 'react-router-dom';
 import SearchBar from '../components/SearchBar';
 import ListingCard from '../components/ListingCard';
 import { Spinner } from '../components/ui';
-import { reviewStats, searchListings } from '../lib/api';
+import { listingReviews, reviewStats, searchListings } from '../lib/api';
+import { photoUrl } from '../lib/supabase';
 import { useSettings } from '../context/SettingsContext';
-import type { Listing, ReviewStats } from '../lib/types';
+import type { Listing, Review, ReviewStats } from '../lib/types';
 
 const PROMISES = [
   {
@@ -39,55 +40,101 @@ export default function HomePage() {
   const [stats, setStats] = useState<Record<string, ReviewStats>>({});
   const { settings } = useSettings();
 
+  const [quote, setQuote] = useState<{ review: Review; commune: string } | null>(null);
+
   useEffect(() => {
     searchListings({})
       .then(async (rows) => {
         const top = rows.slice(0, 6);
         setListings(top);
-        setStats(await reviewStats(top.map((l) => l.id)));
+        const st = await reviewStats(rows.map((l) => l.id));
+        setStats(st);
+        // L'avis mis en avant : le plus récent des logements les mieux notés
+        const best = rows
+          .filter((l) => st[l.id]?.review_count)
+          .sort((a, b) => st[b.id].avg_rating - st[a.id].avg_rating)[0];
+        if (best) {
+          const reviews = await listingReviews(best.id).catch(() => []);
+          const r = reviews.find((x) => x.comment && x.rating >= 4);
+          if (r) setQuote({ review: r, commune: best.commune });
+        }
       })
       .catch(() => setListings([]));
   }, []);
 
+  const heroListing = listings?.[0];
+  const heroPhoto = heroListing?.listing_photos?.[1] ?? heroListing?.listing_photos?.[0];
+  const bandPhoto = listings?.[2]?.listing_photos?.[1] ?? listings?.[1]?.listing_photos?.[1];
+  const all = Object.values(stats).filter((x) => x.review_count > 0);
+  const reviewCount = all.reduce((n, x) => n + x.review_count, 0);
+  const average = reviewCount ? all.reduce((n, x) => n + x.avg_rating * x.review_count, 0) / reviewCount : 0;
+
   return (
     <>
-      <section className="mx-auto max-w-6xl px-4 pt-10 sm:pt-14">
-        <h1 className="font-heading text-[30px] font-semibold leading-tight sm:text-[40px]">Logements meublés à la nuit, à Kinshasa</h1>
-        <p className="mt-3 max-w-2xl text-primary-600">
-          Nous visitons chaque logement avant de le mettre en ligne. Le prix affiché comprend le ménage, et rien ne s'ajoute au moment de payer.
-        </p>
-        <div className="mt-6">
-          <SearchBar />
+      <section className="relative isolate overflow-hidden">
+        {heroPhoto && <img src={photoUrl(heroPhoto.storage_path)} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />}
+        <div className="absolute inset-0 -z-10 bg-night/70" />
+        <div className="mx-auto max-w-5xl px-4 pb-14 pt-16 text-center sm:pb-20 sm:pt-24">
+          <h1 className="text-[40px] leading-[1.05] sm:text-[64px]">Logements meublés à Kinshasa</h1>
+          <p className="mx-auto mt-4 max-w-xl text-[17px] text-primary-700">
+            Appartements, studios et villas à la nuit, visités par notre équipe avant d'être mis en ligne.
+          </p>
+          <div className="mx-auto mt-10 max-w-4xl">
+            <SearchBar />
+          </div>
         </div>
       </section>
 
-      <section className="mx-auto mt-12 max-w-6xl px-4">
-        <div className="mb-4 flex items-baseline justify-between gap-4">
-          <h2 className="font-heading text-2xl font-semibold">Logements disponibles</h2>
-          <Link to="/logements" className="shrink-0 text-[15px] font-medium text-gold underline underline-offset-4">
-            Voir tout
-          </Link>
+      <section className="mx-auto max-w-6xl px-4 pt-16">
+        <div className="mb-8 text-center">
+          <h2 className="text-[34px] sm:text-[42px]">Nos logements</h2>
+          <p className="mt-2 text-primary-600">Prix par nuit, ménage compris. Rien ne s'ajoute au moment de payer.</p>
         </div>
         {listings === null ? (
           <Spinner />
         ) : listings.length === 0 ? (
-          <p className="text-primary-600">
+          <p className="text-center text-primary-600">
             Les premiers logements arrivent bientôt. Vous êtes propriétaire ?{' '}
             <Link to="/compte" className="font-medium text-gold underline">Proposez votre logement</Link>.
           </p>
         ) : (
-          <div className="grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-            {listings.map((l) => (
-              <ListingCard key={l.id} listing={l} stats={stats[l.id]} />
-            ))}
-          </div>
+          <>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {listings.map((l) => (
+                <ListingCard key={l.id} listing={l} stats={stats[l.id]} />
+              ))}
+            </div>
+            <p className="mt-8 text-center">
+              <Link to="/logements" className="font-medium text-gold underline underline-offset-4">Voir tous les logements</Link>
+            </p>
+          </>
         )}
       </section>
 
+      {reviewCount > 0 && (
+        <section className="relative isolate mt-16 overflow-hidden">
+          {bandPhoto && <img src={photoUrl(bandPhoto.storage_path)} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />}
+          <div className="absolute inset-0 -z-10 bg-[#2B2620]/70" />
+          <div className="mx-auto grid max-w-5xl items-center gap-8 px-4 py-14 text-white sm:grid-cols-[auto_1fr] sm:gap-14 sm:py-16">
+            <div className="text-center sm:text-left">
+              <p className="font-heading text-7xl font-semibold leading-none">{average.toFixed(1).replace('.', ',')}</p>
+              <p className="mt-2 text-sm text-white/85">sur 5, {reviewCount} avis de voyageurs</p>
+            </div>
+            {quote && (
+              <figure>
+                <p className="text-gold-light" aria-label={`${quote.review.rating} sur 5`}>{'★'.repeat(quote.review.rating)}</p>
+                <blockquote className="mt-2 font-heading text-2xl leading-snug sm:text-[28px]">« {quote.review.comment} »</blockquote>
+                <figcaption className="mt-3 text-sm text-white/85">{quote.review.author_name}, séjour à {quote.commune}</figcaption>
+              </figure>
+            )}
+          </div>
+        </section>
+      )}
+
       <section className="mx-auto mt-16 max-w-6xl px-4">
-        <div className="grid gap-12 border-t border-nzoo-gray pt-10 md:grid-cols-[3fr_2fr]">
+        <div className="grid gap-12 md:grid-cols-[3fr_2fr]">
           <div>
-            <h2 className="font-heading text-2xl font-semibold">Comment nous travaillons</h2>
+            <h2 className="text-[30px]">Comment nous travaillons</h2>
             <ul className="mt-4 space-y-3 text-primary-700">
               {PROMISES.map((p) => (
                 <li key={p.title}>
@@ -99,15 +146,15 @@ export default function HomePage() {
               <Link to="/garanties" className="font-medium text-gold underline underline-offset-4">Lire toutes nos garanties</Link>
             </p>
           </div>
-          <div>
-            <h2 className="font-heading text-2xl font-semibold">Vous louez un logement ?</h2>
-            <p className="mt-4 text-primary-700">
+          <div className="rounded-xl bg-surface p-7 shadow-soft">
+            <h2 className="text-[30px]">Vous louez un logement ?</h2>
+            <p className="mt-3 text-primary-700">
               Décrivez-le en quelques minutes. Un agent passe le vérifier, puis nous le mettons en ligne. Les voyageurs paient avant d'arriver.
             </p>
             <p className="mt-3 text-primary-700">
               Nous prenons {Math.round(settings.host_fee_rate * 100)} % sur les nuits, rien sur le ménage. Vous êtes payé sur votre mobile money {settings.payout_delay_hours} h après l'arrivée du voyageur.
             </p>
-            <Link to="/compte" className="mt-5 inline-flex rounded-md bg-gold px-5 py-2.5 font-semibold text-night hover:bg-gold-dark">
+            <Link to="/compte" className="mt-5 inline-flex rounded-md bg-gold px-5 py-2.5 font-semibold text-white hover:bg-gold-dark">
               Proposer mon logement
             </Link>
           </div>
